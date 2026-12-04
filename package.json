@@ -1,6 +1,6 @@
 {
   "name": "magical-mixers",
-  "version": "1.5.0",
+  "version": "2.0.0",
   "description": "An open-source engine for communicating with Behringer and Midas digital mixers (X Air, M Air, X32 and M32) from Node.js.",
   "type": "module",
   "main": "./dist/index.cjs",
