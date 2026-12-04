@@ -1,4 +1,5 @@
 // Requirements
+import { busLineNumber } from '../bus/options.js';
 import { sceneOsc } from './options.js';
 
 
@@ -204,7 +205,9 @@ const osc = sceneId => `${sceneOsc(sceneId)}/scope`;
 
 
 // Exported
-export const scope = ({ read, get, set }) => ({
+export const scope = ({
+    read, get, set, model,
+}) => ({
     has: (sceneId, c) => { c(true); },
     on: {
         has: (sceneId, scopeId, c) => { c(true); },
@@ -213,6 +216,6 @@ export const scope = ({ read, get, set }) => ({
         set: (sceneId, scopeId, v) => set(osc(sceneId), v, valueSet(scopeId,
             () => read(osc(sceneId)))),
     },
-    // eslint-disable-next-line no-unused-vars
-    options: sceneId => options,
+    options: _sceneId => options
+        .map(o => (o.type === 'line' ? { ...o, number: busLineNumber(model) } : o)),
 });

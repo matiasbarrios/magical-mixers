@@ -9,10 +9,14 @@ import { options } from './options.js';
 
 
 // Exported
-export const scene = ({ read, get, set }) => ({
+export const scene = ({
+    read, get, set, model,
+}) => ({
     has: (c) => { c(true); },
-    name: name({ read, get }),
-    scope: scope({ read, get, set }),
+    name: name({ read, get, set }),
+    scope: scope({
+        read, get, set, model,
+    }),
     active: active({ read, get }),
     ...save({ set }),
     ...erase({ set }),

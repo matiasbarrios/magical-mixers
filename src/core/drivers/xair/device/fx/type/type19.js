@@ -86,7 +86,7 @@ export default {
             minimum: 10,
             maximum: 1000,
             unit: 'ms',
-            scale: 'linear',
+            scale: 'log',
             oscType: 'fractional',
         },
         {
@@ -98,7 +98,7 @@ export default {
             minimum: 1,
             maximum: 2000,
             unit: 'ms',
-            scale: 'linear',
+            scale: 'log',
             oscType: 'fractional',
         },
         {
@@ -110,7 +110,7 @@ export default {
             minimum: 10,
             maximum: 1000,
             unit: 'ms',
-            scale: 'linear',
+            scale: 'log',
             oscType: 'fractional',
         },
     ],

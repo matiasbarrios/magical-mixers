@@ -1,6 +1,5 @@
 // Internal
 const xAirMetersRead = twoBytesValuesToRead => (buffer) => {
-    // If trying to read more than available, return empty
     if (twoBytesValuesToRead > (buffer.length / 2) - 2) return [];
 
     const res = [];
@@ -26,6 +25,7 @@ export const xAirSubscriptionBuild = ({
         0,
         metersTimeFactor || 1, // 50ms * METERS_TIME_FACTOR = frequency of messages received
     ],
+    timeFactorAt: 3,
     addressToListenTo: `/meters/${meterId}`,
     onResponse: xAirMetersRead(shortIntegersToRead),
     renewal: metersRenewInterval || 3 * 1000,

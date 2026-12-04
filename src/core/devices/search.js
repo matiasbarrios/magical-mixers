@@ -19,7 +19,9 @@ export const searchNew = () => {
     n._manualSearching = false;
     n._manualSearchInFlight = false;
     n._onUpdateListener = null;
+    n._onBlockedListener = null;
     n._devices = {};
+    n._blocked = [];
 
 
     // Internal
@@ -43,8 +45,13 @@ export const searchNew = () => {
 
     n._onChange = () => {
         if (!n._onUpdateListener) return;
-        // Return a copy always
         n._onUpdateListener(Object.values(n._devices).map(d => n._publicDeviceData(d.data)));
+    };
+
+
+    n._onBlocked = (blocked) => {
+        n._blocked = blocked;
+        n._onBlockedListener?.(blocked);
     };
 
 
@@ -55,7 +62,6 @@ export const searchNew = () => {
 
 
     n._onFound = (data, driver) => {
-        // Add or update it
         const key = `${data.ip}:${data.port}`;
         if (!n._devices[key]) n._devices[key] = { data };
         const d = n._devices[key];
@@ -65,11 +71,9 @@ export const searchNew = () => {
         };
         d.driver = driver;
 
-        // Keep it alive
         if (d.checkDisappeared) clearTimeout(d.checkDisappeared);
         d.checkDisappeared = setTimeout(n._onDisappeared(key), TTL);
 
-        // Notify the change
         n._onChange();
     };
 
@@ -86,10 +90,16 @@ export const searchNew = () => {
     };
 
 
+    // Local addresses of the networks the search cannot send to
+    n.onBlocked = (listener) => {
+        n._onBlockedListener = listener;
+        listener?.(n._blocked);
+    };
+
+
     n.inIPPort = async (ip, port, onFound, onNotFound) => {
         const portNum = Number(port);
 
-        // If a valid IP, trigger the search
         if (!isValidIP(ip) || !isValidPort(portNum)) {
             await onNotFound();
             return;
@@ -113,7 +123,6 @@ export const searchNew = () => {
         try {
             await n._drivers.searchInIPPortStart(ip, portNum);
 
-            // Pool for result
             const poolStep = Math.round(CONNECT_MANUALLY_MAX_WAIT_TIME / 10);
             const waitingSince = Date.now();
             await new Promise((resolve) => {
@@ -163,8 +172,7 @@ export const searchNew = () => {
     };
 
 
-    // Initialize
-    n._drivers = driversNew(n._onFound);
+    n._drivers = driversNew(n._onFound, n._onBlocked);
 
 
     return n;

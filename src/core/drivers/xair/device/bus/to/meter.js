@@ -1,14 +1,10 @@
 // Requirements
 import { inputPostSubscription } from '../../input/gain.js';
 import { preEqualizerSubscription } from '../equalizer.js';
-import { busInputIdGet, busInputIdHas } from '../input.js';
+import { busSourceIdGet, busSourceIdHas } from '../source.js';
 import { postLevelSubscription, preLevelSubscription } from '../level.js';
 import { busGet } from '../options.js';
 import { panAndLevelApply } from '../../../../../helpers/panLevel.js';
-import {
-    monitorChannelLineEffectTapGet, monitorChannelLineEffectTapIsPostLevel,
-    monitorSecondaryTapGet, monitorSecondaryTapIsPostLevel,
-} from '../monitor.js';
 import { muteGet, muteHas } from '../mute.js';
 import { dbAbsoluteMinimum } from '../../../../../helpers/values.js';
 import {
@@ -80,7 +76,12 @@ const meterHas = (busIdFrom, busIdTo, callback) => {
 };
 
 
-const meterGet = (model, read, get, subscribe) => (busIdFrom, busIdTo, callback) => {
+// `received` picks what the meter answers. False is the signal the source carries, as the tap
+// delivers it. True is the share that lands on the destination: this send's level and pan, and
+// the source's mute, applied on top. The tap chooses where the signal is taken from either way.
+const meterGet = ({
+    model, read, get, subscribe, received,
+}) => (busIdFrom, busIdTo, callback) => {
     const from = busGet(busIdFrom);
     const to = busGet(busIdTo);
 
@@ -92,33 +93,39 @@ const meterGet = (model, read, get, subscribe) => (busIdFrom, busIdTo, callback)
     let toLevelUnlistener;
     let fromMuteUnlistener;
 
+    let toPanHasUnlistener;
+    let toLevelHasUnlistener;
+    let fromMuteHasUnlistener;
+
     let toPan = 0;
     let toLevel = 0;
     let fromMute = false;
 
-    const toPanHasUnlistener = toPanHas(read, get)(busIdFrom, busIdTo, (has) => {
-        if (toPanHasValue === has) return;
-        toPanHasValue = has;
-        toPan = 0;
-        if (toPanUnlistener) toPanUnlistener();
-        toPanUnlistener = toPanGet(read, get)(busIdFrom, busIdTo, (v) => { toPan = v; });
-    });
+    if (received) {
+        toPanHasUnlistener = toPanHas(read, get)(busIdFrom, busIdTo, (has) => {
+            if (toPanHasValue === has) return;
+            toPanHasValue = has;
+            toPan = 0;
+            if (toPanUnlistener) toPanUnlistener();
+            toPanUnlistener = toPanGet(read, get)(busIdFrom, busIdTo, (v) => { toPan = v; });
+        });
 
-    const toLevelHasUnlistener = toLevelHas(read, get)(busIdFrom, busIdTo, (has) => {
-        if (toLevelHasValue === has) return;
-        toLevelHasValue = has;
-        toLevel = 0;
-        if (toLevelUnlistener) toLevelUnlistener();
-        toLevelUnlistener = toLevelGet(read, get)(busIdFrom, busIdTo, (v) => { toLevel = v; });
-    });
+        toLevelHasUnlistener = toLevelHas(read, get)(busIdFrom, busIdTo, (has) => {
+            if (toLevelHasValue === has) return;
+            toLevelHasValue = has;
+            toLevel = 0;
+            if (toLevelUnlistener) toLevelUnlistener();
+            toLevelUnlistener = toLevelGet(read, get)(busIdFrom, busIdTo, (v) => { toLevel = v; });
+        });
 
-    const fromMuteHasUnlistener = muteHas(busIdFrom, (has) => {
-        if (fromMuteHasValue === has) return;
-        fromMuteHasValue = has;
-        fromMute = false;
-        if (fromMuteUnlistener) fromMuteUnlistener();
-        fromMuteUnlistener = muteGet(read, get)(busIdFrom, (v) => { fromMute = v; });
-    });
+        fromMuteHasUnlistener = muteHas(busIdFrom, (has) => {
+            if (fromMuteHasValue === has) return;
+            fromMuteHasValue = has;
+            fromMute = false;
+            if (fromMuteUnlistener) fromMuteUnlistener();
+            fromMuteUnlistener = muteGet(read, get)(busIdFrom, (v) => { fromMute = v; });
+        });
+    }
 
     const inputPost = inputPostSubscription(subscribe);
     const preEqualizer = preEqualizerSubscription(model, read, get, subscribe);
@@ -143,11 +150,17 @@ const meterGet = (model, read, get, subscribe) => (busIdFrom, busIdTo, callback)
 
     const doToPanLevelApply = panAndLevelApply(toPanMinimum, toPanMaximum);
 
-    const toPanLevelApply = (v) => { muteApply(callback)(doToPanLevelApply(toPan, toLevel, v)); };
+    const sendApply = received
+        ? (v) => { muteApply(callback)(doToPanLevelApply(toPan, toLevel, v)); }
+        : callback;
+
+    // A send at the same level carries no level or pan of its own, so only the mute is left
+    // to apply.
+    const sameLevelApply = received ? muteApply(callback) : callback;
 
     let inputIdHasValue = false;
-    const inputIdHas = busInputIdHas(model);
-    const inputIdGet = busInputIdGet(model, read, get);
+    const inputIdHas = busSourceIdHas(model);
+    const inputIdGet = busSourceIdGet(model, read, get);
     let inputIdHasUnistener;
     let inputIdGetUnistener;
 
@@ -159,54 +172,47 @@ const meterGet = (model, read, get, subscribe) => (busIdFrom, busIdTo, callback)
             if (!has) return;
             inputIdGetUnistener = inputIdGet(busIdFrom, (inputId) => {
                 if (inputId === undefined) return;
-                setCurrent(`input-${inputId}`, inputPost, inputId, toPanLevelApply);
+                setCurrent(`input-${inputId}`, inputPost, inputId, sendApply);
             });
         });
     };
 
-    if ((from.type === 'main' && to.type === 'monitor') || to.type === 'main') {
-        setCurrent('postLevel', postLevel, busIdFrom, toPanLevelApply);
+    if (from.type === 'main') {
+        // The main bus has no pre level reading this driver can take without holding
+        // subscription 0, which it avoids so that several post levels can be shown at once.
+        // Its own level and pan stay inside the reading, so only the mute is left to apply.
+        if (to.type === 'monitor') setCurrent('postLevel', postLevel, busIdFrom, sameLevelApply);
     } else if (from.type !== 'monitor') {
-        if (to.type === 'monitor') {
-            if (from.type === 'secondary') {
-                getUnlistener = monitorSecondaryTapGet(get)(busIdTo, () => {
-                    if (monitorSecondaryTapIsPostLevel(read, busIdTo)) {
-                        setCurrent('postLevel', postLevel, busIdFrom, toPanLevelApply);
-                    } else {
-                        setCurrent('preLevel', preLevel, busIdFrom, toPanLevelApply);
-                    }
-                });
-            } else if (['effect', 'line', 'channel'].includes(from.type)) {
-                getUnlistener = monitorChannelLineEffectTapGet(get)(busIdTo, () => {
-                    if (monitorChannelLineEffectTapIsPostLevel(read, busIdTo)) {
-                        setCurrent('postLevel', postLevel, busIdFrom, toPanLevelApply);
-                    } else {
-                        setCurrent('preLevel', preLevel, busIdFrom, toPanLevelApply);
-                    }
-                });
-            }
+        if (to.type === 'main' || to.type === 'monitor') {
+            // These sends have no level or pan of their own: both are the source's fader
+            // and pan. Reading the meter before them lets `sendApply` put them back once; a
+            // monitor tapping pre level has nothing to put back.
+            setCurrent('preLevel', preLevel, busIdFrom, sendApply);
         } else {
             getUnlistener = toTapGet(read, get)(busIdFrom, busIdTo, () => {
                 if (toTapIsSameLevel(read, busIdFrom, busIdTo)) {
-                    setCurrent('sameLevel', postLevel, busIdFrom, muteApply(callback));
+                    // Same level is the send having no level of its own either: it is the
+                    // source bus's own fader, already inside the post level reading.
+                    if (received) setCurrent('sameLevel', postLevel, busIdFrom, sameLevelApply);
+                    else setCurrent('preLevel', preLevel, busIdFrom, sameLevelApply);
                 } else if (toTapIsPostLevel(read, busIdFrom, busIdTo)) {
-                    setCurrent('postLevel', postLevel, busIdFrom, toPanLevelApply);
+                    setCurrent('postLevel', postLevel, busIdFrom, sendApply);
                 } else if (toTapIsPreLevel(read, busIdFrom, busIdTo)) {
-                    setCurrent('preLevel', preLevel, busIdFrom, toPanLevelApply);
+                    setCurrent('preLevel', preLevel, busIdFrom, sendApply);
                 } else if (toTapIsInput(read, busIdFrom, busIdTo)) {
                     setInput();
                 } else if (toTapIsPreEqualizer(read, busIdFrom, busIdTo)) {
                     if (from.type === 'channel') {
-                        setCurrent('preEqualizer', preEqualizer, busIdFrom, toPanLevelApply);
+                        setCurrent('preEqualizer', preEqualizer, busIdFrom, sendApply);
                     } else if (from.type === 'line' || from.type === 'effect') {
                         setInput();
                     }
                 } else if (toTapIsPostEqualizer(read, busIdFrom, busIdTo)) {
                     if (from.type === 'channel') {
                         // THIS IS NOT CORRECT, but is the best approximation
-                        setCurrent('preLevel', preLevel, busIdFrom, toPanLevelApply);
+                        setCurrent('preLevel', preLevel, busIdFrom, sendApply);
                     } else if (from.type === 'line' || from.type === 'effect') {
-                        setCurrent('preLevel', preLevel, busIdFrom, toPanLevelApply);
+                        setCurrent('preLevel', preLevel, busIdFrom, sendApply);
                     }
                 }
             });
@@ -232,5 +238,16 @@ export const meter = ({
     read, get, subscribe, model,
 }) => ({
     has: meterHas,
-    get: meterGet(model, read, get, subscribe),
+    source: {
+        has: meterHas,
+        get: meterGet({
+            model, read, get, subscribe, received: false,
+        }),
+    },
+    received: {
+        has: meterHas,
+        get: meterGet({
+            model, read, get, subscribe, received: true,
+        }),
+    },
 });

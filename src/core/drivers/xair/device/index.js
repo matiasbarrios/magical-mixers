@@ -10,6 +10,7 @@ import { scene } from './scene/index.js';
 import { automix } from './automix/index.js';
 import { dca } from './dca/index.js';
 import { mg } from './mg/index.js';
+import { absentFeatures } from './absent.js';
 
 
 // Constants
@@ -62,14 +63,12 @@ export const xAirDeviceNew = (data) => {
     };
 
 
-    // Initialize
     n.initialize = async (onKeepAlive, initData = data) => {
         const {
             ip, port, model, firmware, localAddress, searchSocket,
         } = initData;
         const bindAddress = localAddress || getLocalAddressForIP(ip) || undefined;
 
-        // Controller stuff
         n._udpOSC = udpOSCControllerNew(ip, port, bindAddress);
         if (searchSocket) {
             const socket = await searchSocket.detachSocket();
@@ -80,16 +79,21 @@ export const xAirDeviceNew = (data) => {
         }
         n._keepAliveListenerRemove = n._udpOSC.addListener('/status', onKeepAlive);
         const {
-            cacheRefetch, cacheClear, read, get, set, setBatch, subscribe,
-            sendQueueDrained, sendQueueOutstanding,
+            cacheRefetch, cacheClear, cacheSnapshot, cacheRestore, cacheDirty,
+            read, get, set, setBatch, subscribe,
+            sendQueueDrained, sendQueueOutstanding, drawnWaitingKeys, fetchPacerState,
         } = n._udpOSC;
 
-        // Features
         n.features = {
             cacheRefetch,
             cacheClear,
+            cacheSnapshot,
+            cacheRestore,
+            cacheDirty,
             sendQueueDrained,
             sendQueueOutstanding,
+            drawnWaitingKeys,
+            fetchPacerState,
             automix: automix({ read, get, set }),
             bus: bus({
                 read, get, set, setBatch, subscribe, model,
@@ -108,7 +112,10 @@ export const xAirDeviceNew = (data) => {
             output: output({
                 read, get, set, subscribe, model,
             }),
-            scene: scene({ read, get, set }),
+            scene: scene({
+                read, get, set, model,
+            }),
+            ...absentFeatures(),
         };
     };
 

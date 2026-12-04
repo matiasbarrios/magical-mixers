@@ -4,7 +4,7 @@ import { binaryToBoolean, booleanToBinary, dbAbsoluteMinimum } from '../../../..
 import { ONE, xAirSubscriptionBuild } from '../../shared.js';
 import { inputPostSubscription } from '../input/gain.js';
 import { busOsc, busGet, busIsOfType } from './options.js';
-import { busInputIdGet, busInputIdHas } from './input.js';
+import { busSourceIdGet, busSourceIdHas } from './source.js';
 
 
 // Constants
@@ -14,15 +14,15 @@ const modeOptions = [
     { id: 2, name: 'True' },
 ];
 
-const highPassType = { id: 0, name: 'Low cut', preset: 'highPassXAir' };
+const highPassType = { id: 0, name: 'Low cut', preset: 'highPassFixedQ' };
 
 const types = [
     highPassType,
-    { id: 1, name: 'Low shelf', preset: 'lowShelfXAir' },
+    { id: 1, name: 'Low shelf', preset: 'lowShelfFixedQ' },
     { id: 2, name: 'Parametric', preset: 'parametric' },
     { id: 3, name: 'Vintage', preset: 'parametricVintage' },
-    { id: 4, name: 'High shelf', preset: 'highShelfXAir' },
-    { id: 5, name: 'High cut', preset: 'lowPassXAir' },
+    { id: 4, name: 'High shelf', preset: 'highShelfFixedQ' },
+    { id: 5, name: 'High cut', preset: 'lowPassFixedQ' },
 ];
 
 const lowCutParameter = {
@@ -194,8 +194,8 @@ const preSubscription = (model, read, get, subscribe) => (busId, c) => {
     let inputIdValue;
     let inputPostValue;
 
-    const inputIdHas = busInputIdHas(model);
-    const inputIdGet = busInputIdGet(model, read, get);
+    const inputIdHas = busSourceIdHas(model);
+    const inputIdGet = busSourceIdGet(model, read, get);
     const inputPost = inputPostSubscription(subscribe);
 
     let inputIdGetUnistener;
@@ -215,13 +215,11 @@ const preSubscription = (model, read, get, subscribe) => (busId, c) => {
         });
     });
 
-    // Get the gain reduction
     const doGet = dynamicsPreValueGet(busId);
     const subscriptionUnlistener = subscribe(xAirSubscriptionBuild({
         meterId: 6,
         shortIntegersToRead: 39,
     }), c, (v) => {
-        // If we havent got the input level yet, assume the minimum
         if (inputPostValue === undefined) return dbAbsoluteMinimum;
         const gateGainReductionValue = doGet(v);
         return inputPostValue + gateGainReductionValue;
@@ -257,10 +255,8 @@ export const equalizer = ({
         read: busId => read(`${eqOsc(busId)}mode`),
         get: (busId, c) => get(`${eqOsc(busId)}mode`, c),
         set: (busId, v) => set(`${eqOsc(busId)}mode`, v),
-        // eslint-disable-next-line no-unused-vars
-        options: busId => modeOptions,
-        // eslint-disable-next-line no-unused-vars
-        defaultOption: busId => modeOptions[0],
+        options: _busId => modeOptions,
+        defaultOption: _busId => modeOptions[0],
     },
     parametric: {
         has: (busId, c) => { c(equalizerHas(busId)); },
@@ -347,8 +343,7 @@ export const equalizer = ({
     },
     graphic: {
         has: (busId, c) => { c(graphicHas(busId)); },
-        // eslint-disable-next-line no-unused-vars
-        options: busId => graphOptions,
+        options: _busId => graphOptions,
         gain: {
             has: (busId, graphId, c) => { c(graphicHas(busId) && !!graphOptions[graphId]); },
             read: (busId, graphId) => read(graphEqGainOsc(busId, graphId)),
@@ -361,8 +356,7 @@ export const equalizer = ({
     },
     true: {
         has: (busId, c) => { c(trueHas(busId)); },
-        // eslint-disable-next-line no-unused-vars
-        options: busId => graphOptions,
+        options: _busId => graphOptions,
         gain: {
             has: (busId, graphId, c) => { c(trueHas(busId) && !!graphOptions[graphId]); },
             read: (busId, graphId) => read(trueEqGainOsc(busId, graphId)),

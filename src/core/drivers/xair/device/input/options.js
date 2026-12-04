@@ -176,28 +176,28 @@ const allOptions = [
         id: 53, models: models16, stereo: false, type: 'preamp', number: '8',
     },
     {
-        id: 54, models: models16, stereo: false, type: 'line', number: '9',
+        id: 54, models: models16, stereo: false, type: 'line', number: '9', headamp: '17',
     },
     {
-        id: 55, models: models16, stereo: false, type: 'line', number: '10',
+        id: 55, models: models16, stereo: false, type: 'line', number: '10', headamp: '18',
     },
     {
-        id: 56, models: models16, stereo: false, type: 'line', number: '11',
+        id: 56, models: models16, stereo: false, type: 'line', number: '11', headamp: '19',
     },
     {
-        id: 57, models: models16, stereo: false, type: 'line', number: '12',
+        id: 57, models: models16, stereo: false, type: 'line', number: '12', headamp: '20',
     },
     {
-        id: 58, models: models16, stereo: false, type: 'line', number: '13',
+        id: 58, models: models16, stereo: false, type: 'line', number: '13', headamp: '21',
     },
     {
-        id: 59, models: models16, stereo: false, type: 'line', number: '14',
+        id: 59, models: models16, stereo: false, type: 'line', number: '14', headamp: '22',
     },
     {
-        id: 60, models: models16, stereo: false, type: 'line', number: '15',
+        id: 60, models: models16, stereo: false, type: 'line', number: '15', headamp: '23',
     },
     {
-        id: 61, models: models16, stereo: false, type: 'line', number: '16',
+        id: 61, models: models16, stereo: false, type: 'line', number: '16', headamp: '24',
     },
     {
         id: 62, models: models16, stereo: false, type: 'usb', number: 'L',
@@ -219,28 +219,28 @@ const allOptions = [
         id: 67, models: models12, stereo: false, type: 'preamp', number: '4',
     },
     {
-        id: 68, models: models12, stereo: false, type: 'line', number: '5',
+        id: 68, models: models12, stereo: false, type: 'line', number: '5', headamp: '17',
     },
     {
-        id: 69, models: models12, stereo: false, type: 'line', number: '6',
+        id: 69, models: models12, stereo: false, type: 'line', number: '6', headamp: '18',
     },
     {
-        id: 70, models: models12, stereo: false, type: 'line', number: '7',
+        id: 70, models: models12, stereo: false, type: 'line', number: '7', headamp: '19',
     },
     {
-        id: 71, models: models12, stereo: false, type: 'line', number: '8',
+        id: 71, models: models12, stereo: false, type: 'line', number: '8', headamp: '20',
     },
     {
-        id: 72, models: models12, stereo: false, type: 'line', number: '9',
+        id: 72, models: models12, stereo: false, type: 'line', number: '9', headamp: '21',
     },
     {
-        id: 73, models: models12, stereo: false, type: 'line', number: '10',
+        id: 73, models: models12, stereo: false, type: 'line', number: '10', headamp: '22',
     },
     {
-        id: 74, models: models12, stereo: false, type: 'line', number: '11',
+        id: 74, models: models12, stereo: false, type: 'line', number: '11', headamp: '23',
     },
     {
-        id: 75, models: models12, stereo: false, type: 'line', number: '12',
+        id: 75, models: models12, stereo: false, type: 'line', number: '12', headamp: '24',
     },
     {
         id: 76, models: models12, stereo: false, type: 'usb', number: 'L',
@@ -284,9 +284,11 @@ const optionsPerModelAndBusType = {
         ],
     },
     XR12: {
+        // insrc keeps the 16-input layout: In13..In16 are off and USB L/R stay at 16 and 17.
         channel: [
             { ...channelOffOption, xAirId: 18 },
-            ...allOptions.slice(64, 78).map((o, i) => ({ ...o, xAirId: i })),
+            ...allOptions.slice(64, 76).map((o, i) => ({ ...o, xAirId: i })),
+            ...allOptions.slice(76, 78).map((o, i) => ({ ...o, xAirId: 16 + i })),
         ],
     },
 };
@@ -317,7 +319,7 @@ export const inputGet = (inputId) => {
 export const inputOsc = (inputId) => {
     const input = inputGet(inputId);
     if (!input.stereo && !['preamp', 'line'].includes(input.type)) throw new Error('Invalid input type for osc');
-    return `/headamp/${pad(input.number || '')}/`;
+    return `/headamp/${pad(input.headamp || input.number || '')}/`;
 };
 
 

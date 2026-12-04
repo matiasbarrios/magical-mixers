@@ -38,25 +38,20 @@ export const oscMessageSend = (callback, address, ...args) => {
         if (address.includes('undefined')) {
             console.error('oscMessageSend', message.address, message.args || '');
         }
-        // console.log('oscMessageSend', message.address, message.args || '');
     }
     callback(buffer);
 };
 
 
 export const oscMessageReceived = (buffer, callback) => {
-    // Parse the buffer to an OSC command
     const parsedMessage = fromBuffer(buffer);
     const { address, args } = parsedMessage;
 
-    // Return only the values
     const values = args.map((a) => {
-        // Sanitize!
         if (a.type === 'string') return sanitize(a.value);
         return a.value;
     });
 
-    // Call the listener
     callback({ address, values });
 
     if (!address.startsWith('/status')

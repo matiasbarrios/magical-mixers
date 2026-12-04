@@ -132,10 +132,8 @@ const postLevelSubscription = (read, get, subscribe) => (busId, c) => {
             shortIntegersToRead: 40,
         }), c, postValueGet(busId));
     }
-    // For channels, line, effect and secondary we will
-    // get the level and the pre level value and sum both
-    // This is for not using the subscription 0 and to be able to show
-    // multiple post levels on the same page for different buses
+    // Level plus pre level, rather than holding subscription 0, so several post levels can
+    // show on one page.
 
     let panHasValue = false;
     let panValue = 0;

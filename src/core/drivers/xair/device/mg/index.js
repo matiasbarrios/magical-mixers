@@ -1,7 +1,6 @@
 // Requirements
+import { absentOption, absentParameter } from '../../../../helpers/absent.js';
 import { options } from './options.js';
-import { name } from './name.js';
-import { icon } from './icon.js';
 import { mute } from './mute.js';
 
 
@@ -9,7 +8,7 @@ import { mute } from './mute.js';
 export const mg = ({ read, get, set }) => ({
     has: (c) => { c(true); },
     options,
-    name: name(),
-    icon: icon({ read, get, set }),
+    name: absentParameter(),
+    icon: absentOption(),
     mute: mute({ read, get, set }),
 });

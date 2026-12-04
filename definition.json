@@ -5,10 +5,25 @@
     "name": "string",
     "model": "string",
     "brand": "string",
+    "family": "string",
     "firmware": "string",
     "features": {
-        "cacheRefetch": "() => undefined",
+        "cacheRefetch": "(options) => undefined",
         "cacheClear": "() => undefined",
+        "aes50": {
+            "has": "(callback) => undefined",
+            "options": "[{'id':'string'}]",
+            "connected": {
+                "has": "(port, callback) => undefined",
+                "read": "(port) => any",
+                "get": "(port, callback) => function"
+            },
+            "name": {
+                "has": "(port, callback) => undefined",
+                "read": "(port) => any",
+                "get": "(port, callback) => function"
+            }
+        },
         "automix": {
             "has": "(callback) => undefined",
             "options": "[{'id':'number','name':'string'}]",
@@ -32,7 +47,8 @@
                 "has": "(busId, callback) => undefined",
                 "read": "(busId) => any",
                 "get": "(busId, callback) => function",
-                "set": "(busId, value) => undefined"
+                "set": "(busId, value) => undefined",
+                "maxLength": "number"
             },
             "color": {
                 "has": "(busId, callback) => undefined",
@@ -117,7 +133,7 @@
                     "maximum": "number"
                 }
             },
-            "input": {
+            "source": {
                 "has": "(busId, callback) => undefined",
                 "id": {
                     "has": "(busId, callback) => undefined",
@@ -254,6 +270,14 @@
                     "set": "(busId, value) => undefined"
                 },
                 "mode": {
+                    "has": "(busId, callback) => undefined",
+                    "read": "(busId) => any",
+                    "get": "(busId, callback) => function",
+                    "set": "(busId, value) => undefined",
+                    "options": "(busId) => array",
+                    "defaultOption": "(busId) => object"
+                },
+                "position": {
                     "has": "(busId, callback) => undefined",
                     "read": "(busId) => any",
                     "get": "(busId, callback) => function",
@@ -520,6 +544,14 @@
                     "get": "(busId, callback) => function",
                     "set": "(busId, value) => undefined"
                 },
+                "position": {
+                    "has": "(busId, callback) => undefined",
+                    "read": "(busId) => any",
+                    "get": "(busId, callback) => function",
+                    "set": "(busId, value) => undefined",
+                    "options": "(busId) => array",
+                    "defaultOption": "(busId) => object"
+                },
                 "fx": {
                     "has": "(busId, callback) => undefined",
                     "read": "(busId) => any",
@@ -550,6 +582,14 @@
                     "defaultOption": "(busId) => object"
                 },
                 "secondaryTap": {
+                    "has": "(busId, callback) => undefined",
+                    "read": "(busId) => any",
+                    "get": "(busId, callback) => function",
+                    "set": "(busId, value) => undefined",
+                    "options": "(busId) => array",
+                    "defaultOption": "(busId) => object"
+                },
+                "dcaTap": {
                     "has": "(busId, callback) => undefined",
                     "read": "(busId) => any",
                     "get": "(busId, callback) => function",
@@ -598,6 +638,23 @@
                         "read": "(busId) => any",
                         "get": "(busId, callback) => function",
                         "set": "(busId, value) => undefined"
+                    }
+                },
+                "delay": {
+                    "has": "(busId, callback) => undefined",
+                    "on": {
+                        "has": "(busId, callback) => undefined",
+                        "read": "(busId) => any",
+                        "get": "(busId, callback) => function",
+                        "set": "(busId, value) => undefined"
+                    },
+                    "time": {
+                        "has": "(busId, callback) => undefined",
+                        "read": "(busId) => any",
+                        "get": "(busId, callback) => function",
+                        "set": "(busId, value) => undefined",
+                        "minimum": "number",
+                        "maximum": "number"
                     }
                 }
             },
@@ -659,7 +716,12 @@
                     "get": "(busIdFrom, busIdTo, callback) => function",
                     "set": "(busIdFrom, busIdTo, value) => undefined",
                     "minimum": "number",
-                    "maximum": "number"
+                    "maximum": "number",
+                    "isBusLevel": {
+                        "has": "(busIdFrom, busIdTo, callback) => undefined",
+                        "read": "(busIdFrom, busIdTo) => any",
+                        "get": "(busIdFrom, busIdTo, callback) => function"
+                    }
                 },
                 "pan": {
                     "has": "(busIdFrom, busIdTo, callback) => undefined",
@@ -668,7 +730,12 @@
                     "set": "(busIdFrom, busIdTo, value) => undefined",
                     "minimum": "number",
                     "maximum": "number",
-                    "defaultValue": "number"
+                    "defaultValue": "number",
+                    "isBusPan": {
+                        "has": "(busIdFrom, busIdTo, callback) => undefined",
+                        "read": "(busIdFrom, busIdTo) => any",
+                        "get": "(busIdFrom, busIdTo, callback) => function"
+                    }
                 },
                 "tap": {
                     "has": "(busIdFrom, busIdTo, callback) => undefined",
@@ -680,7 +747,14 @@
                 },
                 "meter": {
                     "has": "(busIdFrom, busIdTo, callback) => undefined",
-                    "get": "(busIdFrom, busIdTo, callback) => function"
+                    "source": {
+                        "has": "(busIdFrom, busIdTo, callback) => undefined",
+                        "get": "(busIdFrom, busIdTo, callback) => function"
+                    },
+                    "received": {
+                        "has": "(busIdFrom, busIdTo, callback) => undefined",
+                        "get": "(busIdFrom, busIdTo, callback) => function"
+                    }
                 },
                 "options": "(busId) => array"
             },
@@ -696,6 +770,24 @@
                 "get": "(busId, callback) => function"
             }
         },
+        "card": {
+            "has": "(callback) => undefined",
+            "name": {
+                "has": "(callback) => undefined",
+                "read": "() => any",
+                "get": "(callback) => function"
+            },
+            "inputs": {
+                "has": "(callback) => undefined",
+                "read": "() => any",
+                "get": "(callback) => function"
+            },
+            "outputs": {
+                "has": "(callback) => undefined",
+                "read": "() => any",
+                "get": "(callback) => function"
+            }
+        },
         "configuration": {
             "has": "(callback) => undefined",
             "categories": "[{'id':'string','name':'string'}]",
@@ -707,6 +799,10 @@
                     "type": "string",
                     "minLength": "number || function",
                     "maxLength": "number || fucntion",
+                    "minimum": "number",
+                    "maximum": "number",
+                    "step": "number",
+                    "unit": "string",
                     "options": "array",
                     "hideIf": "() => undefined",
                     "isValid": "() => undefined",
@@ -724,7 +820,8 @@
                 "has": "(dcaId, callback) => undefined",
                 "read": "(dcaId) => any",
                 "get": "(dcaId, callback) => function",
-                "set": "(dcaId, value) => undefined"
+                "set": "(dcaId, value) => undefined",
+                "maxLength": "number"
             },
             "color": {
                 "has": "(dcaId, callback) => undefined",
@@ -773,7 +870,7 @@
         },
         "fx": {
             "has": "(callback) => undefined",
-            "options": "[{'id':'number','name':'string','number':'string','busId':'number'}]",
+            "options": "[{'id':'number','name':'string','number':'string','busIds':'array'}]",
             "insert": {
                 "has": "(fxId, callback) => undefined",
                 "on": {
@@ -801,10 +898,27 @@
             },
             "bus": {
                 "has": "(fxId, callback) => undefined",
-                "read": "(fxId) => any",
+                "read": "(fxId) => array",
                 "get": "(fxId, callback) => function",
                 "set": "() => undefined",
                 "options": "(fxId) => array"
+            },
+            "source": {
+                "has": "(fxId, callback) => undefined",
+                "left": {
+                    "has": "(fxId, callback) => undefined",
+                    "read": "(fxId) => any",
+                    "get": "(fxId, callback) => function",
+                    "set": "(fxId, value) => undefined",
+                    "options": "(fxId) => array"
+                },
+                "right": {
+                    "has": "(fxId, callback) => undefined",
+                    "read": "(fxId) => any",
+                    "get": "(fxId, callback) => function",
+                    "set": "(fxId, value) => undefined",
+                    "options": "(fxId) => array"
+                }
             },
             "type": {
                 "has": "(fxId, callback) => undefined",
@@ -880,7 +994,7 @@
         },
         "output": {
             "has": "(callback) => undefined",
-            "options": "[{'id':'number','models':'['string']','stereo':'boolean','type':'string','number':'string','xAirId':'number'}]",
+            "options": "[{'id':'number','models':'['string']','stereo':'boolean','type':'string','number':'string','xAirId':'number','feed':'string','port':'string','pointId':'number','position':'number','patchOutInId':'number'}]",
             "name": {
                 "has": "(outputId, callback) => undefined",
                 "read": "(outputId) => any",
@@ -906,6 +1020,96 @@
             "volume": {
                 "has": "(outputId, callback) => undefined",
                 "get": "(outputId, callback) => function"
+            },
+            "polarity": {
+                "has": "(outputId, callback) => undefined",
+                "read": "(outputId) => any",
+                "get": "(outputId, callback) => function",
+                "set": "(outputId, value) => undefined"
+            }
+        },
+        "patchbay": {
+            "has": "(callback) => undefined",
+            "options": "[{'id':'number','type':'string','number':'string','port':'string','size':'number','direction':'string','playback':'boolean'}]",
+            "source": {
+                "has": "(pointId, callback) => undefined",
+                "read": "(pointId) => any",
+                "get": "(pointId, callback) => function",
+                "set": "(pointId, value) => undefined",
+                "options": "(pointId) => array",
+                "defaultOption": "(pointId) => object"
+            },
+            "playback": {
+                "has": "(callback) => undefined",
+                "read": "() => any",
+                "get": "(callback) => function",
+                "set": "(value) => undefined"
+            },
+            "patchInOut": {
+                "has": "(callback) => undefined",
+                "options": "[{'id':'number','type':'string','number':'string','pointId':'number','playbackPointId':'number'}]",
+                "input": {
+                    "has": "(patchInOutId, callback) => undefined",
+                    "read": "(patchInOutId) => any",
+                    "get": "(patchInOutId, callback) => function"
+                },
+                "talkback": {
+                    "has": "(patchInOutId, callback) => undefined",
+                    "read": "(patchInOutId) => any",
+                    "get": "(patchInOutId, callback) => function"
+                }
+            },
+            "patchOutIn": {
+                "has": "(callback) => undefined",
+                "options": "[{'id':'number','type':'string','number':'string'}]",
+                "source": {
+                    "has": "(patchOutInId, callback) => undefined",
+                    "read": "(patchOutInId) => any",
+                    "get": "(patchOutInId, callback) => function",
+                    "set": "(patchOutInId, value) => undefined",
+                    "options": "(patchOutInId) => array",
+                    "defaultOption": "(patchOutInId) => object"
+                },
+                "tap": {
+                    "has": "(patchOutInId, callback) => undefined",
+                    "read": "(patchOutInId) => any",
+                    "get": "(patchOutInId, callback) => function",
+                    "set": "(patchOutInId, value) => undefined",
+                    "options": "(patchOutInId) => array",
+                    "defaultOption": "(patchOutInId) => object"
+                },
+                "outputs": {
+                    "has": "(patchOutInId, callback) => undefined",
+                    "read": "(patchOutInId) => any",
+                    "get": "(patchOutInId, callback) => function"
+                },
+                "volume": {
+                    "has": "(patchOutInId, callback) => undefined",
+                    "get": "(patchOutInId, callback) => function"
+                },
+                "polarity": {
+                    "has": "(patchOutInId, callback) => undefined",
+                    "read": "(patchOutInId) => any",
+                    "get": "(patchOutInId, callback) => function",
+                    "set": "(patchOutInId, value) => undefined"
+                },
+                "delay": {
+                    "has": "(patchOutInId, callback) => undefined",
+                    "on": {
+                        "has": "(patchOutInId, callback) => undefined",
+                        "read": "(patchOutInId) => any",
+                        "get": "(patchOutInId, callback) => function",
+                        "set": "(patchOutInId, value) => undefined"
+                    },
+                    "time": {
+                        "has": "(patchOutInId, callback) => undefined",
+                        "read": "(patchOutInId) => any",
+                        "get": "(patchOutInId, callback) => function",
+                        "set": "(patchOutInId, value) => undefined",
+                        "minimum": "number",
+                        "maximum": "number"
+                    }
+                }
             }
         },
         "scene": {
@@ -935,6 +1139,153 @@
             "erase": "(sceneId) => undefined",
             "load": "(sceneId) => undefined",
             "options": "[{'id':'number','number':'string'}]"
+        },
+        "show": {
+            "has": "(callback) => undefined",
+            "name": {
+                "has": "(callback) => undefined",
+                "read": "() => any",
+                "get": "(callback) => function",
+                "set": "(value) => undefined"
+            },
+            "position": {
+                "has": "(callback) => undefined",
+                "read": "() => any",
+                "get": "(callback) => function"
+            },
+            "scope": {
+                "has": "(callback) => undefined",
+                "on": {
+                    "has": "(scopeId, callback) => undefined",
+                    "read": "(scopeId) => any",
+                    "get": "(scopeId, callback) => function",
+                    "set": "(scopeId, value) => undefined"
+                },
+                "options": "[{'id':'number','category':'string','subcategory':'string','type':'string','number':'string'}]"
+            },
+            "cue": {
+                "has": "(callback) => undefined",
+                "options": "[{'id':'number','number':'string'}]",
+                "name": {
+                    "has": "(cueId, callback) => undefined",
+                    "read": "(cueId) => any",
+                    "get": "(cueId, callback) => function",
+                    "set": "(cueId, value) => undefined"
+                },
+                "order": {
+                    "has": "(cueId, callback) => undefined",
+                    "read": "(cueId) => any",
+                    "get": "(cueId, callback) => function",
+                    "set": "(cueId, value) => undefined"
+                },
+                "skip": {
+                    "has": "(cueId, callback) => undefined",
+                    "read": "(cueId) => any",
+                    "get": "(cueId, callback) => function",
+                    "set": "(cueId, value) => undefined"
+                },
+                "scene": {
+                    "has": "(cueId, callback) => undefined",
+                    "read": "(cueId) => any",
+                    "get": "(cueId, callback) => function",
+                    "set": "(cueId, sceneId) => undefined"
+                },
+                "snippet": {
+                    "has": "(cueId, callback) => undefined",
+                    "read": "(cueId) => any",
+                    "get": "(cueId, callback) => function",
+                    "set": "(cueId, snippetId) => undefined"
+                },
+                "active": {
+                    "has": "(cueId, callback) => undefined",
+                    "read": "(cueId) => any",
+                    "get": "(cueId, callback) => function"
+                },
+                "erase": "(cueId) => undefined",
+                "load": "(cueId) => undefined"
+            }
+        },
+        "snippet": {
+            "has": "(callback) => undefined",
+            "name": {
+                "has": "(snippetId, callback) => undefined",
+                "read": "(snippetId) => any",
+                "get": "(snippetId, callback) => function",
+                "set": "(snippetId, value) => undefined"
+            },
+            "scope": {
+                "has": "(snippetId, callback) => undefined",
+                "on": {
+                    "has": "(snippetId, scopeId, callback) => undefined",
+                    "read": "(snippetId, scopeId) => any",
+                    "get": "(snippetId, scopeId, callback) => function",
+                    "set": "(snippetId, scopeId, value) => undefined"
+                },
+                "options": "(snippetId) => array"
+            },
+            "active": {
+                "has": "(snippetId, callback) => undefined",
+                "read": "(snippetId) => any",
+                "get": "(snippetId, callback) => function"
+            },
+            "save": "(snippetId, snippetName) => undefined",
+            "erase": "(snippetId) => undefined",
+            "load": "(snippetId) => undefined",
+            "options": "[{'id':'number','number':'string'}]"
+        },
+        "talkback": {
+            "has": "(callback) => undefined",
+            "options": "[{'id':'number','name':'string'}]",
+            "enabled": {
+                "has": "(callback) => undefined",
+                "read": "() => any",
+                "get": "(callback) => function",
+                "set": "(value) => undefined"
+            },
+            "source": {
+                "has": "(callback) => undefined",
+                "read": "() => any",
+                "get": "(callback) => function",
+                "set": "(value) => undefined",
+                "options": "() => array",
+                "defaultOption": "() => object"
+            },
+            "on": {
+                "has": "(talkbackId, callback) => undefined",
+                "read": "(talkbackId) => any",
+                "get": "(talkbackId, callback) => function",
+                "set": "(talkbackId, value) => undefined"
+            },
+            "latch": {
+                "has": "(talkbackId, callback) => undefined",
+                "read": "(talkbackId) => any",
+                "get": "(talkbackId, callback) => function",
+                "set": "(talkbackId, value) => undefined"
+            },
+            "dim": {
+                "has": "(talkbackId, callback) => undefined",
+                "read": "(talkbackId) => any",
+                "get": "(talkbackId, callback) => function",
+                "set": "(talkbackId, value) => undefined"
+            },
+            "level": {
+                "has": "(talkbackId, callback) => undefined",
+                "read": "(talkbackId) => any",
+                "get": "(talkbackId, callback) => function",
+                "set": "(talkbackId, value) => undefined",
+                "minimum": "number",
+                "maximum": "number"
+            },
+            "to": {
+                "has": "(talkbackId, callback) => undefined",
+                "on": {
+                    "has": "(talkbackId, busId, callback) => undefined",
+                    "read": "(talkbackId, busId) => any",
+                    "get": "(talkbackId, busId, callback) => function",
+                    "set": "(talkbackId, busId, value) => undefined"
+                },
+                "options": "(talkbackId) => array"
+            }
         }
     },
     "connect": "() => undefined",

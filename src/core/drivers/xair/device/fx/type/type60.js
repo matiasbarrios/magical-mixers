@@ -34,10 +34,10 @@ export default {
             name: 'Delay',
             type: 'double',
             precision: 1,
-            minimum: 0,
+            minimum: 1,
             maximum: 500,
             unit: 'ms',
-            scale: 'linear',
+            scale: 'log',
             oscType: 'fractional',
         },
         {

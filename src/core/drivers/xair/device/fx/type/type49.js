@@ -43,7 +43,7 @@ export default {
         {
             id: 3,
             number: '04',
-            name: 'Bass q',
+            name: 'Bass frequency',
             type: 'double',
             precision: 0,
             minimum: 1,
@@ -91,7 +91,7 @@ export default {
         {
             id: 7,
             number: '08',
-            name: 'High q',
+            name: 'High frequency',
             type: 'double',
             precision: 0,
             minimum: 1,
@@ -99,6 +99,13 @@ export default {
             unit: '',
             scale: 'linear',
             oscType: 'fractional',
+        },
+        {
+            id: 8,
+            number: '09',
+            name: 'Solo mode',
+            type: 'boolean',
+            style: 'onOff',
         },
     ],
 };

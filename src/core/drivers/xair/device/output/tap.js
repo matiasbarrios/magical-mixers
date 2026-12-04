@@ -32,7 +32,6 @@ export const tap = ({ read, get, set }) => ({
     read: outputId => read(`${outputOsc(outputId)}pos`),
     get: (outputId, c) => get(`${outputOsc(outputId)}pos`, c),
     set: (outputId, v) => set(`${outputOsc(outputId)}pos`, v),
-    // eslint-disable-next-line no-unused-vars
-    options: outputId => tapOptions,
+    options: _outputId => tapOptions,
     defaultOption,
 });

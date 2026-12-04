@@ -140,10 +140,8 @@ export const insert = ({ read, get, set, setBatch }) => ({
         set: assignmentSet(
             read, get, set, setBatch, leftAssignmentToFxId
         ),
-        // eslint-disable-next-line no-unused-vars
-        options: fxId => options,
-        // eslint-disable-next-line no-unused-vars
-        defaultOption: fxId => nullOption,
+        options: _fxId => options,
+        defaultOption: _fxId => nullOption,
     },
     right: {
         has: (fxId, c) => { c(true); },
@@ -152,10 +150,8 @@ export const insert = ({ read, get, set, setBatch }) => ({
         set: assignmentSet(
             read, get, set, setBatch, rightAssignmentToFxId
         ),
-        // eslint-disable-next-line no-unused-vars
-        options: fxId => options,
-        // eslint-disable-next-line no-unused-vars
-        defaultOption: fxId => nullOption,
+        options: _fxId => options,
+        defaultOption: _fxId => nullOption,
     },
 });
 

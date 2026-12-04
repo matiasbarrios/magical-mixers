@@ -12,8 +12,6 @@ export const color = ({ read, get, set }) => ({
     read: dcaId => read(osc(dcaId)),
     get: (dcaId, c) => get(osc(dcaId), c),
     set: (dcaId, v) => set(osc(dcaId), v),
-    // eslint-disable-next-line no-unused-vars
-    options: dcaId => options,
-    // eslint-disable-next-line no-unused-vars
-    defaultOption: dcaId => options[0],
+    options: _dcaId => options,
+    defaultOption: _dcaId => options[0],
 });

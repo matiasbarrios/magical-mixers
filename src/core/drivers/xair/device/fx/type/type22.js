@@ -38,7 +38,7 @@ export default {
             minimum: 0.5,
             maximum: 50,
             unit: 'ms',
-            scale: 'linear',
+            scale: 'log',
             oscType: 'fractional',
         },
         {
@@ -99,7 +99,7 @@ export default {
             minimum: 0.1,
             maximum: 5,
             unit: 's',
-            scale: 'linear',
+            scale: 'log',
             oscType: 'fractional',
         },
         {

@@ -8,16 +8,20 @@ import { outputGet, outputOsc } from './options.js';
 
 
 // Internal
+// Each option names what it points at by the id of its own kind: busId, inputId or fxId
+const refKey = type => `${type}Id`;
+
+
 const stereoToLR = (idStart, entities, type) => {
     const res = [];
     let id = idStart;
     entities.forEach((e) => {
         res.push({
-            id, type, externalId: e.id, side: 'Left',
+            id, type, [refKey(type)]: e.id, side: 'Left',
         });
         id += 1;
         res.push({
-            id, type, externalId: e.id, side: 'Right',
+            id, type, [refKey(type)]: e.id, side: 'Right',
         });
         id += 1;
     });
@@ -27,15 +31,15 @@ const stereoToLR = (idStart, entities, type) => {
 
 // Constants
 const busesMainAndMonitorOptions = busesMainAndMonitor.map((e, i) => ({
-    id: i, type: 'bus', externalId: e.id,
+    id: i, type: 'bus', busId: e.id,
 }));
 
 const busesRestOptions = [
-    ...busesChannels.map((e, i) => ({ id: i, type: 'bus', externalId: e.id })),
+    ...busesChannels.map((e, i) => ({ id: i, type: 'bus', busId: e.id })),
     ...stereoToLR(16, busLine1, 'bus'),
     ...stereoToLR(18, fxAll, 'fx'),
-    ...busesSecondary.map((e, i) => ({ id: i + 26, type: 'bus', externalId: e.id })),
-    ...busesEffect.map((e, i) => ({ id: i + 32, type: 'bus', externalId: e.id })),
+    ...busesSecondary.map((e, i) => ({ id: i + 26, type: 'bus', busId: e.id })),
+    ...busesEffect.map((e, i) => ({ id: i + 32, type: 'bus', busId: e.id })),
     ...stereoToLR(36, busMain, 'bus'),
 ];
 
@@ -44,13 +48,13 @@ const optionsPerModelAndOutputType = {
         main: [
             ...busesMainAndMonitorOptions,
             ...inputsUsbStereo18.map((e, i) => ({
-                id: i + 2, type: 'input', externalId: e.id,
+                id: i + 2, type: 'input', inputId: e.id,
             })),
         ],
         analog: [
             ...busesRestOptions,
             ...inputsUsbMono18.map((e, i) => ({
-                id: i + 38, type: 'input', externalId: e.id,
+                id: i + 38, type: 'input', inputId: e.id,
             })),
         ],
         usb: busesRestOptions,

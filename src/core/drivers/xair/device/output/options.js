@@ -177,8 +177,10 @@ const allOptions = [
 
 
 // Exported
+// Every Output here picks its signal itself: there is no Patchbay in between
 export const optionsForModel = model => allOptions
-    .filter(option => option.models.includes(model));
+    .filter(option => option.models.includes(model))
+    .map(option => ({ ...option, feed: 'own' }));
 
 
 export const outputGet = (outputId) => {

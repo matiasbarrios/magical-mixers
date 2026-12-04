@@ -36,28 +36,28 @@ const RELEASE_MAXIMUM = 4000;
 
 const sidechainSourceOptions = [
     { id: 0, name: 'Self' },
-    { id: 1, name: 'Channel 1' },
-    { id: 2, name: 'Channel 2' },
-    { id: 3, name: 'Channel 3' },
-    { id: 4, name: 'Channel 4' },
-    { id: 5, name: 'Channel 5' },
-    { id: 6, name: 'Channel 6' },
-    { id: 7, name: 'Channel 7' },
-    { id: 8, name: 'Channel 8' },
-    { id: 9, name: 'Channel 9' },
-    { id: 10, name: 'Channel 10' },
-    { id: 11, name: 'Channel 11' },
-    { id: 12, name: 'Channel 12' },
-    { id: 13, name: 'Channel 13' },
-    { id: 14, name: 'Channel 14' },
-    { id: 15, name: 'Channel 15' },
-    { id: 16, name: 'Channel 16' },
-    { id: 17, name: 'Secondary 1' },
-    { id: 18, name: 'Secondary 2' },
-    { id: 19, name: 'Secondary 3' },
-    { id: 20, name: 'Secondary 4' },
-    { id: 21, name: 'Secondary 5' },
-    { id: 22, name: 'Secondary 6' },
+    { id: 1, type: 'channel', number: '1' },
+    { id: 2, type: 'channel', number: '2' },
+    { id: 3, type: 'channel', number: '3' },
+    { id: 4, type: 'channel', number: '4' },
+    { id: 5, type: 'channel', number: '5' },
+    { id: 6, type: 'channel', number: '6' },
+    { id: 7, type: 'channel', number: '7' },
+    { id: 8, type: 'channel', number: '8' },
+    { id: 9, type: 'channel', number: '9' },
+    { id: 10, type: 'channel', number: '10' },
+    { id: 11, type: 'channel', number: '11' },
+    { id: 12, type: 'channel', number: '12' },
+    { id: 13, type: 'channel', number: '13' },
+    { id: 14, type: 'channel', number: '14' },
+    { id: 15, type: 'channel', number: '15' },
+    { id: 16, type: 'channel', number: '16' },
+    { id: 17, type: 'secondary', number: '1' },
+    { id: 18, type: 'secondary', number: '2' },
+    { id: 19, type: 'secondary', number: '3' },
+    { id: 20, type: 'secondary', number: '4' },
+    { id: 21, type: 'secondary', number: '5' },
+    { id: 22, type: 'secondary', number: '6' },
 ];
 
 const sidechainTypeOptions = [
@@ -135,10 +135,8 @@ export const gate = ({
         read: busId => read(`${osc(busId)}mode`),
         get: (busId, c) => get(`${osc(busId)}mode`, c),
         set: (busId, v) => set(`${osc(busId)}mode`, v),
-        // eslint-disable-next-line no-unused-vars
-        options: busId => modeOptions,
-        // eslint-disable-next-line no-unused-vars
-        defaultOption: busId => modeOptions[0],
+        options: _busId => modeOptions,
+        defaultOption: _busId => modeOptions[0],
     },
     threshold: {
         has: (busId, c) => { c(gateHas(busId)); },
@@ -193,20 +191,16 @@ export const gate = ({
             read: busId => read(`${osc(busId)}keysrc`),
             get: (busId, c) => get(`${osc(busId)}keysrc`, c),
             set: (busId, v) => set(`${osc(busId)}keysrc`, v),
-            // eslint-disable-next-line no-unused-vars
-            options: busId => sidechainSourceOptions,
-            // eslint-disable-next-line no-unused-vars
-            defaultOption: busId => sidechainSourceOptions[0],
+            options: _busId => sidechainSourceOptions,
+            defaultOption: _busId => sidechainSourceOptions[0],
         },
         type: {
             has: (busId, c) => { c(gateHas(busId)); },
             read: busId => read(`${osc(busId)}filter/type`),
             get: (busId, c) => get(`${osc(busId)}filter/type`, c),
             set: (busId, v) => set(`${osc(busId)}filter/type`, v),
-            // eslint-disable-next-line no-unused-vars
-            options: busId => sidechainTypeOptions,
-            // eslint-disable-next-line no-unused-vars
-            defaultOption: busId => sidechainTypeOptions[0],
+            options: _busId => sidechainTypeOptions,
+            defaultOption: _busId => sidechainTypeOptions[0],
         },
         frequency: {
             has: (busId, c) => { c(gateHas(busId)); },

@@ -33,10 +33,8 @@ export const color = ({ read, get, set }) => ({
     read: busId => read(osc(busId)),
     get: (busId, c) => get(osc(busId), c),
     set: (busId, v) => set(osc(busId), v),
-    // eslint-disable-next-line no-unused-vars
-    options: busId => options,
-    // eslint-disable-next-line no-unused-vars
-    defaultOption: busId => options[0],
+    options: _busId => options,
+    defaultOption: _busId => options[0],
 });
 
 

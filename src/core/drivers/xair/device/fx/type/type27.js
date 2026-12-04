@@ -14,6 +14,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -26,6 +27,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -38,6 +40,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -50,6 +53,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -62,6 +66,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -74,6 +79,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -86,6 +92,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -98,6 +105,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -110,6 +118,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -122,6 +131,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -134,6 +144,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -146,6 +157,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -158,6 +170,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -170,6 +183,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -182,6 +196,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -194,6 +209,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -206,6 +222,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -218,6 +235,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -230,6 +248,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -242,6 +261,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -254,6 +274,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -266,6 +287,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -278,6 +300,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -290,6 +313,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -302,6 +326,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -314,6 +339,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -326,6 +352,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -338,6 +365,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -350,6 +378,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -362,6 +391,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -374,6 +404,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -386,6 +417,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEqMaster',
             oscType: 'fractional',
         },
         {
@@ -398,6 +430,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -410,6 +443,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -422,6 +456,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -434,6 +469,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -446,6 +482,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -458,6 +495,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -470,6 +508,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -482,6 +521,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -494,6 +534,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -506,6 +547,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -518,6 +560,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -530,6 +573,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -542,6 +586,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -554,6 +599,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -566,6 +612,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -578,6 +625,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -590,6 +638,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -602,6 +651,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -614,6 +664,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -626,6 +677,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -638,6 +690,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -650,6 +703,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -662,6 +716,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -674,6 +729,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -686,6 +742,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -698,6 +755,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -710,6 +768,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -722,6 +781,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -734,6 +794,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -746,6 +807,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -758,6 +820,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEq',
             oscType: 'fractional',
         },
         {
@@ -770,6 +833,7 @@ export default {
             maximum: 15,
             unit: 'dB',
             scale: 'linear',
+            component: 'graphicEqMaster',
             oscType: 'fractional',
         },
     ],

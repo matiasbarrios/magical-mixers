@@ -23,7 +23,7 @@ export default {
             name: 'Pattern',
             type: 'select',
             options: [
-                { id: 0, name: 'Delay' },
+                { id: 0, name: '1' },
                 { id: 1, name: '1/2' },
                 { id: 2, name: '2/3' },
                 { id: 3, name: '3/2' },

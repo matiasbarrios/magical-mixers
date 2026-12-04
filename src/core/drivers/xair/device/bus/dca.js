@@ -13,7 +13,6 @@ const readOn = dcaId => (v) => {
 
 
 const setOn = (dcaId, readValue) => (value) => {
-    // Return the integer value of the binary string to be set
     let v = readValue();
     if (v === undefined || v === false || Number.isNaN(v)) v = 0;
     v = v.toString(2).padStart(dcaOptions.length, '0').split('');
@@ -37,6 +36,5 @@ export const dca = ({ read, get, set }) => ({
         get: (busId, dcaId, c) => get(osc(busId), v => c(readOn(dcaId)(v))),
         set: (busId, dcaId, v) => set(osc(busId), v, setOn(dcaId, () => read(osc(busId)))),
     },
-    // eslint-disable-next-line no-unused-vars
-    options: busId => dcaOptions,
+    options: _busId => dcaOptions,
 });

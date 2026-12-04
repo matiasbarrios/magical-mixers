@@ -69,7 +69,7 @@ export default {
                 { id: 1, name: '8' },
                 { id: 2, name: '12' },
                 { id: 3, name: '20' },
-                { id: 4, name: 'Limit' },
+                { id: 4, name: 'All' },
             ],
         },
     ],

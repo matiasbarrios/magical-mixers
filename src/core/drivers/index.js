@@ -1,14 +1,22 @@
 // Requirements
 import { xAirSearchNew } from './xair/search.js';
+import { x32SearchNew } from './x32/search.js';
 
 
 // Exported
-export const driversNew = (onFound) => {
+export const driversNew = (onFound, onBlocked) => {
     const n = {};
 
 
     // Internal
     n._drivers = [];
+    n._blockedByDriver = [];
+
+
+    n._onBlocked = i => (blocked) => {
+        n._blockedByDriver[i] = blocked;
+        onBlocked?.([...new Set(n._blockedByDriver.flat())]);
+    };
 
 
     // Exported
@@ -32,8 +40,8 @@ export const driversNew = (onFound) => {
     };
 
 
-    // Initialize
-    n._drivers.push(xAirSearchNew(onFound));
+    n._drivers.push(xAirSearchNew(onFound, n._onBlocked(0)));
+    n._drivers.push(x32SearchNew(onFound, n._onBlocked(1)));
 
 
     return n;

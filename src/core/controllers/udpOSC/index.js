@@ -2,14 +2,23 @@
 import { getLocalAddressForIP, getLANInterfaces } from '../../helpers/lan.js';
 import { cacheNew } from './cache.js';
 import { oscMessageSend, oscMessageReceived } from './osc.js';
+import { fetchPacerNew } from './fetchPacer.js';
+import { fetchQueueNew } from './fetchQueue.js';
 import { sendQueueNew } from './sendQueue.js';
 import {
     udpSetProvider, udpSocketOpen, udpSocketRetarget, udpSocketClose, udpMessageSend,
+    udpOnSocketError,
 } from './udp.js';
 
 
 // Constants
 const DELAY_BETWEEN_MESSAGES = 5; // milliseconds for device not to choke
+
+// Search rounds in a row whose send failed before the network counts as blocked
+const SEARCH_BLOCKED_ROUNDS = 3;
+
+// Subscriptions carry meters in dB; a smaller move is not worth a redraw
+const METER_STEP_DB = 0.2;
 
 
 // Internal
@@ -20,6 +29,16 @@ const getCallbackKey = (e) => {
     const random = `r${randomInt(1000000)}`;
     if (e === undefined || !e.callbacks || !e.callbacks[random]) return random;
     return getCallbackKey(e);
+};
+
+
+const meterSame = (a, b) => {
+    if (a === b) return true;
+    if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) < METER_STEP_DB;
+    if (Array.isArray(a) && Array.isArray(b) && a.length === b.length) {
+        return a.every((v, i) => meterSame(v, b[i]));
+    }
+    return false;
 };
 
 
@@ -44,7 +63,7 @@ const openBoundSocket = async (onMessageReceived, bindAddress, targetIp, enableB
         }
         try {
             return await udpSocketOpen(onMessageReceived, candidates[index], enableBroadcast);
-        } catch (error) { // eslint-disable-line no-unused-vars
+        } catch (error) {
             return tryCandidate(index + 1);
         }
     };
@@ -56,6 +75,10 @@ const openBoundSocket = async (onMessageReceived, bindAddress, targetIp, enableB
 // Variables
 let cacheMaxEntries = null;
 
+let metersTimeFactor = 1;
+
+const controllersOpen = new Set();
+
 
 // Exported
 export const udpOSCSetProvider = udpSetProvider;
@@ -63,6 +86,13 @@ export const udpOSCSetProvider = udpSetProvider;
 
 export const udpOSCSetCacheConfig = ({ maxEntries } = {}) => {
     cacheMaxEntries = maxEntries ?? null;
+};
+
+
+export const udpOSCSetMetersTimeFactor = (timeFactor) => {
+    if (timeFactor === metersTimeFactor) return;
+    metersTimeFactor = timeFactor;
+    controllersOpen.forEach(c => c._subscriptionsAskAgain());
 };
 
 
@@ -81,8 +111,8 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
     n._doCapture = false;
     n._capturedValues = {};
     n._sendQueue = sendQueueNew(DELAY_BETWEEN_MESSAGES);
-    n._fetchSendNext = 0;
-    n._fetchPendingAddresses = new Set();
+    n._fetchPacer = fetchPacerNew();
+    n._fetchQueue = fetchQueueNew(n._fetchPacer);
 
 
     // Internal
@@ -93,13 +123,15 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
 
         if (n._doCapture) n._capturedValues[address] = values?.length ? values[0] : null;
 
+        // Only what came off the wire. A local echo of our own set() says nothing about
+        // how the desk is keeping up, and a push the desk sent on its own answers no read.
+        if (origin === 'network') n._fetchPacer.answered(address);
+
         if (n._listeners[address]) {
             let v = values?.length ? values[0] : null;
 
             if (origin === 'local' || !n._cache.valueRejectStaleInbound(address, v)) {
-                // First, pass it through the listener
                 v = n._listeners[address].listener(v);
-                // Then call the callbacks
                 Object.values(n._listeners[address].callbacks).forEach(c => c(v));
             }
         }
@@ -142,8 +174,8 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
         n._stopSubscriptions();
         n._listeners = {};
         n._cache.dispose();
-        n._fetchSendNext = 0;
-        n._fetchPendingAddresses.clear();
+        n._fetchQueue.dispose();
+        n._fetchPacer.reset();
         n._sendQueue.dispose();
     };
 
@@ -162,22 +194,18 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
                 callbacks: {},
             };
         }
-        // For every address there is only one listener
-        // to process the message
         n._listeners[address].listener = listener || (v => v);
 
-        // But we will have many callbacks, calculate the key
         const key = getCallbackKey(n._listeners[address]);
         n._listeners[address].callbacks[key] = onGotten;
 
         return () => {
-            // We may remove the callbacks, but once set, the listeners
-            // are not removed. This is because all from "get" write in the caché
-            // And we need to keep those values up to date
+            // Callbacks are removed, listeners are not: every get() writes into the cache,
+            // which has to stay up to date.
             delete n._listeners[address].callbacks[key];
-            // If no more callbacks for the address, we can freeze the cache
+            // No screen listens to the address any more: the entry keeps its value, unwatched
             if (Object.keys(n._listeners[address].callbacks).length === 0) {
-                n._cache.entryFreeze(cacheKey || address);
+                n._cache.entryUnwatch(cacheKey || address);
             }
         };
     };
@@ -186,16 +214,19 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
     n.open = async () => {
         if (n._socket) return;
         n._socket = await openBoundSocket(n._onUDPMessageReceived, n._bindAddress, n._ip, false);
+        controllersOpen.add(n);
     };
 
 
     n.adoptSocket = async (socketWrapper) => {
         if (n._socket) return;
         n._socket = await udpSocketRetarget(socketWrapper, n._onUDPMessageReceived);
+        controllersOpen.add(n);
     };
 
 
     n.close = async () => {
+        controllersOpen.delete(n);
         if (!n._socket) {
             n._teardown();
             return;
@@ -205,8 +236,8 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
         await n._sendQueue.drained();
         n._listeners = {};
         n._cache.dispose();
-        n._fetchSendNext = 0;
-        n._fetchPendingAddresses.clear();
+        n._fetchQueue.dispose();
+        n._fetchPacer.reset();
         n._sendQueue.dispose();
         await udpSocketClose(socketIdToClose);
         n._socket = null;
@@ -218,27 +249,14 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
     );
 
 
-    // Paced like pre-queue send(): schedules reads ~5ms apart. One outstanding GET per OSC address
-    // (duplicate background/remount/keepFresh requests for the same path are dropped).
-    n.sendFetch = (address, ...args) => {
-        if (!n._canSend()) return undefined;
-        if (n._fetchPendingAddresses.has(address)) return undefined;
-
-        n._fetchPendingAddresses.add(address);
-
-        const now = Date.now();
-        if (n._fetchSendNext < now) n._fetchSendNext = now;
-        n._fetchSendNext += DELAY_BETWEEN_MESSAGES;
-        const delay = n._fetchSendNext - now;
-
-        setTimeout(() => {
-            n._fetchPendingAddresses.delete(address);
-            if (!n._canSend()) return;
-            n._doSend(address, ...args);
-        }, delay);
-
-        return delay;
-    };
+    // Reads ride their own paced queue, one outstanding GET per OSC address. isLive is
+    // asked again at the front of the queue, and a read nobody wants any more is dropped.
+    // See fetchQueue.
+    n.sendFetch = (address, isLive, ...args) => (
+        n._fetchQueue.enqueue(
+            n._canSend, n._doSend, address, isLive, ...args
+        )
+    );
 
 
     // Bypass the paced queue (session keepalive, etc.). Drivers choose when to use this.
@@ -259,7 +277,6 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
         if (!n._socket || !address) return () => {};
         const ck = cacheKey || address;
 
-        // Set the osc udp message listener
         const listener = (value) => {
             const v = (translateValue !== undefined) ? translateValue(value) : value;
             n._cache.valueSet(ck, v);
@@ -268,8 +285,8 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
         const listenerRemoval = n.addListener(address, onGotten, listener, cacheKey);
 
         n._cache.entryBindAddress(ck, address);
-        n._cache.entryUnfreeze(ck);
-        const fetchHow = (...args) => n.sendFetch(address, ...args);
+        n._cache.entryWatch(ck);
+        const fetchHow = (isLive, ...args) => n.sendFetch(address, isLive, ...args);
         const value = n._cache.valueGet(ck);
         if (value !== undefined) {
             // Stale-while-revalidate: show cache, then one background GET (does not clear cache).
@@ -334,36 +351,54 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
     n.sendQueueOutstanding = () => n._sendQueue.outstanding;
 
 
+    n.drawnWaitingKeys = () => n._cache.drawnWaitingKeys();
+
+
+    n.fetchPacerState = () => n._fetchPacer.state();
+
+
     n.subscribe = (subscription, onValueGotten, translateValue) => {
         const {
             address, args, addressToListenTo,
-            onResponse, unsubscribe, renewal,
+            onResponse, unsubscribe, renewal, renew, timeFactorAt,
         } = subscription;
 
-        // How to process the subscription value on gotten
         const translate = (translateValue !== undefined) ? translateValue : (v => v);
-        const valueGet = v => onValueGotten(translate(v));
+        let lastGotten;
+        let gottenOnce = false;
+        const valueGet = (v) => {
+            const value = translate(v);
+            if (gottenOnce && meterSame(lastGotten, value)) return;
+            gottenOnce = true;
+            lastGotten = value;
+            onValueGotten(value);
+        };
 
-        // Calculate the callback key
         const key = getCallbackKey(n._subscriptions[addressToListenTo]);
 
-        // Get or set the listener
         let listener = n._subscriptions[addressToListenTo];
         if (!listener) {
-            const subscriptionMessage = () => n.send(address, ...args);
+            const argsNow = () => (timeFactorAt === undefined ? args
+                : args.map((a, i) => (i === timeFactorAt ? a * metersTimeFactor : a)));
+            const subscriptionMessage = () => n.send(address, ...argsNow());
+            // A desk that names its subscriptions renews them by that name rather than by
+            // asking again. Without one, asking again is the renewal.
+            const renewalMessage = renew
+                ? () => n.send(renew.address, ...renew.args)
+                : subscriptionMessage;
             listener = {
                 args,
                 subscriptionMessage,
+                renewalMessage,
                 renewal,
                 processMessage: onResponse,
                 unsubscribe,
                 callbacks: { [key]: valueGet },
-                renewalInterval: setInterval(subscriptionMessage, renewal),
+                renewalInterval: setInterval(renewalMessage, renewal),
             };
             n._subscriptions[addressToListenTo] = listener;
             subscriptionMessage(); // Trigger the subscription
         } else if (!listener.callbacks[key]) {
-            // Get and set the callback for the value
             listener.callbacks[key] = valueGet;
             // There was already a listener, so the address to listen to is the same,
             // But if arg one is different, the other subscription should have been cancelled
@@ -375,12 +410,9 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
             }
         }
 
-        // Return how to unsubscribe and unlisten
         return () => {
-            // This should be called when there are no more listeners to a value of a subscription
             delete listener.callbacks[key];
 
-            // If there are no more listeners to the subscription, unsubscribe
             if (Object.keys(listener.callbacks).length) return;
             clearInterval(listener.renewalInterval);
             listener.renewalInterval = null;
@@ -390,15 +422,25 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
     };
 
 
+    n._subscriptionsAskAgain = () => {
+        if (n._halted) return;
+        Object.values(n._subscriptions).forEach((l) => {
+            if (l.unsubscribe) n.send(l.unsubscribe.address, ...l.unsubscribe.args);
+            l.subscriptionMessage();
+        });
+    };
+
+
     n.halt = async () => {
-        await n._sendQueue.drained();
-        n._halted = true;
-        n._cache.pauseKeepFresh();
         Object.values(n._subscriptions).forEach((l) => {
             if (!l.renewalInterval) return;
             clearInterval(l.renewalInterval);
             l.renewalInterval = null;
+            if (l.unsubscribe) n.send(l.unsubscribe.address, ...l.unsubscribe.args);
         });
+        await n._sendQueue.drained();
+        n._halted = true;
+        n._cache.pauseKeepFresh();
         n._sendQueue.dispose();
     };
 
@@ -409,14 +451,14 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
         if (!n._socket) await n.open();
         Object.values(n._subscriptions).forEach((l) => {
             if (l.renewalInterval) return;
+            // Asked again in full: the desk forgets a subscription that went unrenewed
             l.subscriptionMessage();
-            l.renewalInterval = setInterval(l.subscriptionMessage, l.renewal);
+            l.renewalInterval = setInterval(l.renewalMessage, l.renewal);
         });
     };
 
 
     n.cacheRefetch = (options) => {
-        if (options?.purgeFrozen) n._cache.purgeFrozen();
         n._cache.refetch(options);
     };
 
@@ -424,6 +466,15 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
     n.cacheClear = () => {
         n._cache.clearAll();
     };
+
+
+    n.cacheSnapshot = () => n._cache.snapshot();
+
+
+    n.cacheRestore = values => n._cache.restore(values);
+
+
+    n.cacheDirty = () => n._cache.dirty();
 
 
     n.capture = (options) => {
@@ -437,7 +488,6 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
     };
 
 
-    // Initialize
     n._cache = cacheNew({
         maxEntries: cacheMaxEntries ?? undefined,
         onEvict: (_key, entry) => {
@@ -451,20 +501,25 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
 };
 
 
-export const udpOSCSearchNew = (ip, port, bindAddress) => {
+export const udpOSCSearchNew = (ip, port, bindAddress, enableBroadcast = true) => {
     const n = {};
 
     // Variables
     n._ip = ip;
     n._port = port;
     n._bindAddress = bindAddress;
+    n._enableBroadcast = enableBroadcast;
     n._socket = null;
     n._adopted = false;
     n._broadcastListener = {};
+    n._unlistenError = null;
+    n._sendFailed = false;
+    n._failedRounds = 0;
 
 
     // Internal
     n._messageReceived = (ipFrom, portFrom) => (message) => {
+        n._failedRounds = 0;
         if (!n._broadcastListener[message.address]) return;
         n._broadcastListener[message.address](ipFrom, portFrom, ...message.values);
     };
@@ -483,12 +538,20 @@ export const udpOSCSearchNew = (ip, port, bindAddress) => {
 
     n.open = async () => {
         if (n._socket) return;
-        n._socket = await openBoundSocket(n._onUDPMessageReceived, n._bindAddress, n._ip, true);
+        n._socket = await openBoundSocket(n._onUDPMessageReceived, n._bindAddress, n._ip, n._enableBroadcast);
+        n._unlistenError = udpOnSocketError(n._socket.socketId, () => { n._sendFailed = true; });
+    };
+
+
+    n._unlistenErrorRun = () => {
+        n._unlistenError?.();
+        n._unlistenError = null;
     };
 
 
     n.detachSocket = async () => {
         if (!n._socket) return null;
+        n._unlistenErrorRun();
         n._adopted = true;
         const socket = n._socket;
         n._socket = null;
@@ -504,6 +567,7 @@ export const udpOSCSearchNew = (ip, port, bindAddress) => {
 
     n.close = async () => {
         if (n._adopted || !n._socket) return;
+        n._unlistenErrorRun();
         if (n._socket.unlistenMessageReceived) {
             await n._socket.unlistenMessageReceived();
         }
@@ -512,11 +576,30 @@ export const udpOSCSearchNew = (ip, port, bindAddress) => {
     };
 
 
-    n.send = (address, ...args) => {
+    n.sendTo = (ip, address, ...args) => {
         if (!n._socket) return;
         oscMessageSend(buffer => udpMessageSend(n
-            ._socket.socketId, n._ip, n._port, buffer), address, ...args);
+            ._socket.socketId, ip, n._port, buffer), address, ...args);
     };
+
+
+    n.send = (address, ...args) => n.sendTo(n._ip, address, ...args);
+
+
+    n.broadcastEnabled = () => n._enableBroadcast;
+
+
+    n.bindAddress = () => n._bindAddress;
+
+
+    // Once per search round, before sending: a send error arrives after the send returns
+    n.roundStart = () => {
+        n._failedRounds = n._sendFailed ? n._failedRounds + 1 : 0;
+        n._sendFailed = false;
+    };
+
+
+    n.blocked = () => n._failedRounds >= SEARCH_BLOCKED_ROUNDS;
 
 
     return n;

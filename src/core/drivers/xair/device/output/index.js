@@ -1,6 +1,6 @@
 // Requirements
+import { absentParameter } from '../../../../helpers/absent.js';
 import { optionsForModel } from './options.js';
-import { name } from './name.js';
 import { source } from './source.js';
 import { tap } from './tap.js';
 import { volume } from './volume.js';
@@ -12,10 +12,11 @@ export const output = ({
 }) => ({
     has: (c) => { c(true); },
     options: optionsForModel(model),
-    name: name({ read, get, set }),
+    name: absentParameter(),
     source: source({
         read, get, set, model,
     }),
     tap: tap({ read, get, set }),
     volume: volume({ subscribe }),
+    polarity: absentParameter(),
 });

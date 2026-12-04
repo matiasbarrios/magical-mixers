@@ -1,13 +1,11 @@
 // Requirements
 import { pad } from '../../../../helpers/values.js';
 import {
-    models18, models16, modelsSupported,
+    models18, models16, modelsSupported, modelIs18,
 } from '../../model.js';
 
 
 // Constants
-const models18Only = models18;
-
 const models18And16 = [...models18, ...models16];
 
 const modelsAll = modelsSupported;
@@ -64,7 +62,7 @@ export const options = [
         id: 15, type: 'channel', number: '16', models: models18And16,
     },
     {
-        id: 16, type: 'line', number: '17/18', models: models18Only,
+        id: 16, type: 'line', number: '17/18', models: modelsAll,
     },
     {
         id: 17, type: 'effect', number: '1', fxId: 0, models: modelsAll,
@@ -105,7 +103,14 @@ export const options = [
 ];
 
 
-export const optionsForModel = model => options.filter(option => option.models.includes(model));
+// The XR12 and XR16 have no inputs 17/18: their line Bus plays the USB stick. Only what the
+// screens show changes; busGet keeps '17/18', which keys the OSC tables.
+export const busLineNumber = model => (modelIs18(model) ? '17/18' : 'USB');
+
+
+export const optionsForModel = model => options
+    .filter(option => option.models.includes(model))
+    .map(option => (option.type === 'line' ? { ...option, number: busLineNumber(model) } : option));
 
 
 export const busesMainAndMonitor = options.slice(27, 29);

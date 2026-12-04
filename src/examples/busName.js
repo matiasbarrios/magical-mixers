@@ -3,10 +3,6 @@ import { searchNew, initialize } from '../core/index.js';
 import { isValidIP, isValidPort } from '../core/helpers/values.js';
 
 
-// Constants
-const mainBusId = 27;
-
-
 // Internal
 const disconnect = async (device) => {
     await device.dispose();
@@ -16,6 +12,8 @@ const disconnect = async (device) => {
 
 
 const readWriteBusName = async (device) => {
+    const mainBusId = device.features.bus.options.find(b => b.type === 'main').id;
+
     // Does the device have buses? It should!
     device.features.bus.name.has(mainBusId, (has) => {
         if (!has) {

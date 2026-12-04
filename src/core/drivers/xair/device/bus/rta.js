@@ -73,12 +73,10 @@ export const rta = ({
     has: (busId, c) => { c(true); },
     position: {
         has: (busId, c) => { c(true); },
-        // eslint-disable-next-line no-unused-vars
-        read: busId => read('/-stat/rta/pos'),
+        read: _busId => read('/-stat/rta/pos'),
         get: (busId, c) => get('/-stat/rta/pos', c),
         set: (busId, v) => set('/-stat/rta/pos', v),
-        // eslint-disable-next-line no-unused-vars
-        options: busId => positionOptions,
+        options: _busId => positionOptions,
     },
     get: (busId, c) => {
         set('/-stat/rta/source', rtaSourceToValue[busId], undefined, true);

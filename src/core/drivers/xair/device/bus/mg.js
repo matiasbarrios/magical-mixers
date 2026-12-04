@@ -13,7 +13,6 @@ const readOn = mgId => (v) => {
 
 
 const setOn = (mgId, readValue) => (value) => {
-    // Return the integer value of the binary string to be set
     let v = readValue();
     if (v === undefined || v === false || Number.isNaN(v)) v = 0;
     v = v.toString(2).padStart(mgOptions.length, '0').split('');
@@ -37,6 +36,5 @@ export const mg = ({ read, get, set }) => ({
         get: (busId, mgId, c) => get(osc(busId), v => c(readOn(mgId)(v))),
         set: (busId, mgId, v) => set(osc(busId), v, setOn(mgId, () => read(osc(busId)))),
     },
-    // eslint-disable-next-line no-unused-vars
-    options: busId => mgOptions,
+    options: _busId => mgOptions,
 });

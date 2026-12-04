@@ -1,10 +1,30 @@
 // Variables
 let provider = null;
 
+const errorListeners = new Map();
+
+
+// Internal
+const onProviderError = (error, socketId) => {
+    errorListeners.get(socketId)?.forEach(l => l(error));
+};
+
 
 // Exported
 export const udpSetProvider = (p) => {
     provider = p;
+    provider.onUDPError?.(onProviderError);
+};
+
+
+export const udpOnSocketError = (socketId, listener) => {
+    if (!errorListeners.has(socketId)) errorListeners.set(socketId, new Set());
+    const listeners = errorListeners.get(socketId);
+    listeners.add(listener);
+    return () => {
+        listeners.delete(listener);
+        if (!listeners.size) errorListeners.delete(socketId);
+    };
 };
 
 

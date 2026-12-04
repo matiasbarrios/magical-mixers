@@ -1,4 +1,5 @@
 // Requirements
+import { absentOption, absentParameter } from '../../../../helpers/absent.js';
 import { scaleLinear } from '../../../../helpers/scale.js';
 import { binaryToBoolean, booleanToBinary } from '../../../../helpers/values.js';
 import { ONE } from '../../shared.js';
@@ -103,21 +104,18 @@ const monitor = ({ read, get, set }) => ({
         read: busId => read(oscChannelLineEffectTap(busId)),
         get: channelLineEffectTapGet(get),
         set: (busId, v) => set(oscChannelLineEffectTap(busId), v),
-        // eslint-disable-next-line no-unused-vars
-        options: busId => tapOptions,
-        // eslint-disable-next-line no-unused-vars
-        defaultOption: busId => tapOptions[0],
+        options: _busId => tapOptions,
+        defaultOption: _busId => tapOptions[0],
     },
     secondaryTap: {
         has: (busId, c) => { c(monitorHas(busId)); },
         read: busId => read(oscSecondaryTap(busId)),
         get: secondaryTapGet(get),
         set: (busId, v) => set(oscSecondaryTap(busId), v),
-        // eslint-disable-next-line no-unused-vars
-        options: busId => tapOptions,
-        // eslint-disable-next-line no-unused-vars
-        defaultOption: busId => tapOptions[0],
+        options: _busId => tapOptions,
+        defaultOption: _busId => tapOptions[0],
     },
+    dcaTap: absentOption(),
     source: {
         has: (busId, c) => { c(monitorHas(busId)); },
         id: {
@@ -125,10 +123,8 @@ const monitor = ({ read, get, set }) => ({
             read: busId => read(`${osc(busId)}source`),
             get: (busId, c) => get(`${osc(busId)}source`, c),
             set: (busId, v) => set(`${osc(busId)}source`, v),
-            // eslint-disable-next-line no-unused-vars
-            options: busId => sourceIdOptions,
-            // eslint-disable-next-line no-unused-vars
-            defaultOption: busId => sourceIdOptions[3],
+            options: _busId => sourceIdOptions,
+            defaultOption: _busId => sourceIdOptions[3],
         },
         trim: {
             has: (busId, c) => {
@@ -170,6 +166,11 @@ const monitor = ({ read, get, set }) => ({
             get: (busId, c) => get(`${osc(busId)}dimpfl`, c, binaryToBoolean),
             set: (busId, v) => set(`${osc(busId)}dimpfl`, v, booleanToBinary),
         },
+    },
+    delay: {
+        has: absentParameter().has,
+        on: absentParameter(),
+        time: { ...absentParameter(), minimum: 0, maximum: 0 },
     },
 });
 

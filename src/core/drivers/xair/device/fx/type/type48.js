@@ -31,7 +31,7 @@ export default {
         {
             id: 2,
             number: '03',
-            name: 'A | Bass q',
+            name: 'A | Bass frequency',
             type: 'double',
             precision: 0,
             minimum: 1,
@@ -79,7 +79,7 @@ export default {
         {
             id: 6,
             number: '07',
-            name: 'A | High q',
+            name: 'A | High frequency',
             type: 'double',
             precision: 0,
             minimum: 1,
@@ -122,7 +122,7 @@ export default {
         {
             id: 10,
             number: '11',
-            name: 'B | Bass q',
+            name: 'B | Bass frequency',
             type: 'double',
             precision: 0,
             minimum: 1,
@@ -170,7 +170,7 @@ export default {
         {
             id: 14,
             number: '15',
-            name: 'B | High q',
+            name: 'B | High frequency',
             type: 'double',
             precision: 0,
             minimum: 1,

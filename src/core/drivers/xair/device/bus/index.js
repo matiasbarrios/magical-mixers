@@ -1,15 +1,15 @@
 // Requirements
+import { absentOption } from '../../../../helpers/absent.js';
 import { optionsForModel } from './options.js';
 import { name } from './name.js';
 import { color } from './color.js';
-import { icon } from './icon.js';
 import { mute } from './mute.js';
 import { level } from './level.js';
 import { pan } from './pan.js';
 import { polarity } from './polarity.js';
 import { stereoLink } from './stereoLink.js';
 import { lowCut } from './lowCut.js';
-import { input } from './input.js';
+import { source } from './source.js';
 import { fx } from './fx.js';
 import { insert } from './insert.js';
 import { monitor } from './monitor.js';
@@ -32,7 +32,7 @@ export const bus = ({
     options: optionsForModel(model),
     name: name({ read, get, set }),
     color: color({ read, get, set }),
-    icon: icon({ read, get, set }),
+    icon: absentOption(),
     disabled: disabled({ read, get, set }),
     mute: mute({ read, get, set }),
     level: level({
@@ -42,7 +42,7 @@ export const bus = ({
     polarity: polarity({ read, get, set }),
     stereoLink: stereoLink({ read, get, set }),
     lowCut: lowCut({ read, get, set }),
-    input: input({
+    source: source({
         read, get, set, setBatch, subscribe, model,
     }),
     equalizer: equalizer({

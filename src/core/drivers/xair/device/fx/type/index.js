@@ -154,7 +154,6 @@ export const type = ({ read, get, set }) => ({
     read: fxId => read(`${fxOsc(fxId)}type`),
     get: (fxId, c) => get(`${fxOsc(fxId)}type`, c),
     set: (fxId, v) => set(`${fxOsc(fxId)}type`, v),
-    // eslint-disable-next-line no-unused-vars
-    options: fxId => optionsWithoutParameters,
+    options: _fxId => optionsWithoutParameters,
     defaultOption: fxId => options.find(o => o.id === defaultTypeIdPerFxId[fxId]),
 });

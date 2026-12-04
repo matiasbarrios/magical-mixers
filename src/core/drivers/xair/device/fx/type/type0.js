@@ -22,10 +22,10 @@ export default {
             name: 'Decay',
             type: 'double',
             precision: 2,
-            minimum: 0,
+            minimum: 0.2,
             maximum: 5,
             unit: 's',
-            scale: 'linear',
+            scale: 'log',
             oscType: 'fractional',
         },
         {
@@ -109,7 +109,7 @@ export default {
             minimum: 0.5,
             maximum: 2,
             unit: '',
-            scale: 'linear',
+            scale: 'log',
             oscType: 'fractional',
         },
         {

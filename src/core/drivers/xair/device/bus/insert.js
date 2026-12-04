@@ -1,4 +1,5 @@
 // Requirements
+import { absentOption } from '../../../../helpers/absent.js';
 import { binaryToBoolean, booleanToBinary } from '../../../../helpers/values.js';
 import { busIsOfType, busOsc } from './options.js';
 
@@ -37,6 +38,7 @@ const insertHas = busId => busIsOfType(busId, 'channel', 'secondary', 'main');
 // Exported
 export const insert = ({ read, get, set }) => ({
     has: (busId, c) => { c(insertHas(busId)); },
+    position: absentOption(),
     on: {
         has: (busId, c) => { c(insertHas(busId)); },
         read: busId => read(`${osc(busId)}on`),

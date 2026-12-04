@@ -1,7 +1,7 @@
 {
   "name": "magical-mixers",
   "version": "1.5.0",
-  "description": "An open-source engine for communicating with digital mixers with nodejs.",
+  "description": "An open-source engine for communicating with Behringer and Midas digital mixers (X Air, M Air, X32 and M32) from Node.js.",
   "type": "module",
   "main": "./dist/index.cjs",
   "exports": {
@@ -12,23 +12,30 @@
   },
   "files": [
     "dist/",
-    "bin/x18-mixer.mjs"
+    "bin/x18-mixer.mjs",
+    "bin/x32-mixer.mjs"
   ],
   "bin": {
-    "x18-mixer": "bin/x18-mixer.mjs"
+    "x18-mixer": "bin/x18-mixer.mjs",
+    "x32-mixer": "bin/x32-mixer.mjs"
   },
   "scripts": {
     "build-mjs": "esbuild src/index.js --bundle --platform=node --format=esm --outfile=dist/index.mjs --external:buffer --external:netmask --external:dgram --external:os",
     "build-cjs": "esbuild src/index.js --bundle --platform=node --format=cjs --outfile=dist/index.cjs --external:buffer --external:netmask --external:dgram --external:os",
     "build": "npm run build-mjs && npm run build-cjs",
-    "x18": "npx nodemon ./src/virtual-device/x18/run.js",
-    "lint": "eslint ."
+    "x18": "node bin/x18-mixer.mjs",
+    "lint": "eslint .",
+    "x32": "node bin/x32-mixer.mjs"
   },
   "keywords": [
     "digital",
     "mixers",
     "behringer",
-    "midas"
+    "midas",
+    "x-air",
+    "x32",
+    "m32",
+    "osc"
   ],
   "author": {
     "name": "Matías Barrios",

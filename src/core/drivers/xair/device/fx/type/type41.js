@@ -43,7 +43,7 @@ export default {
             precision: 0,
             minimum: 1,
             maximum: 6,
-            unit: 'ms',
+            unit: '',
             scale: 'linear',
             oscType: 'fractional',
         },

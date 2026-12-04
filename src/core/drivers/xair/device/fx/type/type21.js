@@ -42,7 +42,7 @@ export default {
         {
             id: 2,
             number: '03',
-            name: 'Feed low cut',
+            name: 'Feed high cut',
             type: 'double',
             precision: 0,
             minimum: 1000,
@@ -109,7 +109,7 @@ export default {
             minimum: 0.1,
             maximum: 5,
             unit: 's',
-            scale: 'linear',
+            scale: 'log',
             oscType: 'fractional',
         },
         {

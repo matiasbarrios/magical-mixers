@@ -1,6 +1,6 @@
 // Requirements
+import { absentParameter } from '../../../../helpers/absent.js';
 import { optionsForModel } from './options.js';
-import { name } from './name.js';
 import { gain } from './gain.js';
 import { phantom } from './phantom.js';
 
@@ -11,7 +11,7 @@ export const input = ({
 }) => ({
     has: (c) => { c(true); },
     options: optionsForModel(model),
-    name: name({ read, get, set }),
+    name: absentParameter(),
     gain: gain({
         read, get, set, subscribe,
     }),

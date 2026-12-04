@@ -20,13 +20,14 @@ The software is provided **as-is**, without warranty or support. Maintainers may
 
 1. Read the [README](README.md) — clone, virtual device, and example scripts.
 2. Skim `src/core/drivers/xair/` to see how a supported desk family is structured.
-3. Try the examples under `src/examples/` against the virtual X18 (`npm run x18`).
+3. Try the examples under `src/examples/` against the virtual X18 (`npm run x18`) or X32 (`npm run x32`).
 
 ### Layer rule of thumb
 
 | Change | Start in |
 |--------|----------|
 | New OSC parameter for X Air / M Air | `src/core/drivers/xair/device/` |
+| New OSC parameter for X32 / M32 | `src/core/drivers/x32/device/` |
 | OSC transport / send queue | `src/core/controllers/udpOSC/` |
 | Shared helpers (scaling, LAN, etc.) | `src/core/helpers/` |
 | Device discovery / search | `src/core/drivers/xair/search.js` |

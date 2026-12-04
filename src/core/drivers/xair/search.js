@@ -6,6 +6,9 @@ import { modelBrand, modelResolve } from './model.js';
 
 
 // Constants
+// Not derivable from brand or model: each family covers several of both.
+const FAMILY = 'xair';
+
 const PORT = 10024;
 
 const DEVICES_SEARCH_INTERVAL = 2 * 1000;
@@ -14,12 +17,13 @@ const discoveryAddresses = ['/info'];
 
 
 // Exported
-export const xAirSearchNew = (onFound) => {
+export const xAirSearchNew = (onFound, onBlocked) => {
     const n = {};
 
     // Internal
     n._searchInterval = null;
     n._manualTarget = null;
+    n._blocked = [];
 
 
     n._makeOnDeviceFound = (localAddress, searchSocket) => (ip, port, ...values) => {
@@ -49,10 +53,25 @@ export const xAirSearchNew = (onFound) => {
             name: name || `${brand} ${model}`,
             model,
             brand,
+            family: FAMILY,
             firmware,
         };
 
         onFound(data, xAirDeviceNew(data));
+    };
+
+
+    n._blockedSet = (blocked) => {
+        if (blocked.join() === n._blocked.join()) return;
+        n._blocked = blocked;
+        onBlocked?.(blocked);
+    };
+
+
+    n._blockedReport = () => {
+        n._blockedSet(n._udpOSCForSearching
+            .filter(e => e.bindAddress() && e.blocked())
+            .map(e => e.bindAddress()));
     };
 
 
@@ -65,19 +84,29 @@ export const xAirSearchNew = (onFound) => {
 
     // Exported
     n.searchStart = async (ip, port) => {
-        // If already searching, stop , just in case
-        await n.searchStop();
+        // searchStop clears the manual target; keep it for the unicast socket below
+        const manualTarget = n._manualTarget;
 
-        // For each interface
+        await n.searchStop();
+        n._manualTarget = manualTarget;
+
         n._udpOSCForSearching = [];
         let nextI = 0;
-        const addSearchSocket = async (destAddress, portFinal, localAddress) => {
-            const searchSocket = udpOSCSearchNew(destAddress, portFinal, localAddress);
-            n._udpOSCForSearching[nextI] = searchSocket;
+        const addSearchSocket = async (destAddress, portFinal, localAddress, enableBroadcast) => {
+            const searchSocket = udpOSCSearchNew(destAddress, portFinal, localAddress, enableBroadcast);
             await searchSocket.open();
+            n._udpOSCForSearching[nextI] = searchSocket;
             const onFound = n._makeOnDeviceFound(localAddress, searchSocket);
             discoveryAddresses.forEach(address => searchSocket.addListener(address, onFound));
             nextI += 1;
+        };
+
+        const openSearchSocket = async (destAddress, portFinal, localAddress, enableBroadcast) => {
+            try {
+                await addSearchSocket(destAddress, portFinal, localAddress, enableBroadcast);
+            } catch (error) {
+                console.error(`Search socket failed for ${destAddress}: ${error.message}`);
+            }
         };
 
         const interfaces = getLANInterfaces();
@@ -85,17 +114,30 @@ export const xAirSearchNew = (onFound) => {
             const doIt = async (i = 0) => {
                 if (i === interfaces.length) return;
                 const { broadcastAddress, localAddress } = interfaces[i];
-                await addSearchSocket(broadcastAddress, port || PORT, localAddress);
+                // Loopback is the in-app demo. It is unicast and does not need SO_BROADCAST.
+                const loopback = localAddress === '127.0.0.1' || broadcastAddress === '127.0.0.1';
+                await openSearchSocket(broadcastAddress, port || PORT, localAddress, !loopback);
                 await doIt(i + 1);
             };
             await doIt();
         }
 
-        // Start by sending message, do it periodically
+        // Manual connect talks to the typed address directly, so it still works
+        // when the device cannot send broadcast.
+        if (manualTarget) {
+            await openSearchSocket(manualTarget.ip, manualTarget.port, null, false);
+        }
+
+        if (!n._udpOSCForSearching.length) {
+            throw new Error('Unable to bind UDP socket for LAN');
+        }
+
         const broadcast = () => {
             n._udpOSCForSearching.forEach((e) => {
+                e.roundStart();
                 discoveryAddresses.forEach(address => e.send(address));
             });
+            n._blockedReport();
         };
         broadcast();
         n._searchInterval = setInterval(broadcast, DEVICES_SEARCH_INTERVAL);
@@ -113,6 +155,7 @@ export const xAirSearchNew = (onFound) => {
         await doIt();
 
         n._manualTarget = null;
+        n._blockedSet([]);
 
         if (!n._searchInterval) return;
         n._searchIntervalClear();

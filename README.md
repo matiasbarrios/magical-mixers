@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/magical-mixers)](https://www.npmjs.com/package/magical-mixers)
 
-An open-source engine for communicating with digital mixers in Node.js.
+An open-source engine for communicating with Behringer and Midas digital mixers in Node.js.
 
 This library is the **core communication layer** in [Magical Mixing Console](https://github.com/matiasbarrios/magical-mixing-console), a cross-platform open source application for remote control of digital mixers. It is designed to be reusable in other tools or custom workflows that need to interact with compatible digital audio consoles.
 
@@ -24,6 +24,8 @@ Currently supports:
 
 * Behringer X Air series (XR12, XR16, XR18, X18).
 * Midas M Air series (MR12, MR18).
+* Behringer X32 series (X32, X32 Compact, X32 Producer, X32 Rack, X32 Core).
+* Midas M32 series (M32, M32R, M32C).
 
 Let's hope more models and brands will be supported in the future!
 
@@ -49,13 +51,14 @@ If you're having connection problems with your device, this script will help deb
 
 ### Virtual device
 
-If you don't own a supported digital mixer, you can run a virtual one by executing the following script:
+If you don't own a supported digital mixer, you can run a virtual one:
 
 ```bash
-npm run x18
+npm run x18   # X Air, listens on 127.0.0.1:10024
+npm run x32   # X32, listens on 127.0.0.1:10023
 ```
 
-By default it will listen on 127.0.0.1 on port 10024.
+From code, `x18Run`, `xr12Run` and `x32Run` start a virtual desk, and `x18Stop`, `xr12Stop` and `x32Stop` stop it. Installed as a package, `npx x18-mixer` and `npx x32-mixer` do the same from the command line.
 
 
 ### Has, get, set
@@ -74,10 +77,6 @@ import { searchNew, initialize } from '../core/index.js';
 import { isValidIP, isValidPort } from '../core/helpers/values.js';
 
 
-// Constants
-const mainBusId = 27;
-
-
 // Internal
 const disconnect = async (device) => {
     await device.dispose();
@@ -87,6 +86,8 @@ const disconnect = async (device) => {
 
 
 const readWriteBusName = async (device) => {
+    const mainBusId = device.features.bus.options.find(b => b.type === 'main').id;
+
     // Does the device have buses? It should!
     device.features.bus.name.has(mainBusId, (has) => {
         if (!has) {
@@ -169,10 +170,6 @@ You'll also be able to connect to the device and access its features:
 import { initialize, searchNew } from 'magical-mixers';
 
 
-// Constants
-const mainBusId = 27;
-
-
 // Internal
 const disconnect = async (device) => {
     await device.dispose();
@@ -182,6 +179,8 @@ const disconnect = async (device) => {
 
 
 const readWriteBusName = async (device) => {
+    const mainBusId = device.features.bus.options.find(b => b.type === 'main').id;
+
     // Does the device have buses? It should!
     device.features.bus.name.has(mainBusId, (has) => {
         if (!has) {

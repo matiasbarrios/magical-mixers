@@ -52,10 +52,8 @@ export const automix = ({
         read: busId => read(`${osc(busId)}group`),
         get: (busId, c) => get(`${osc(busId)}group`, c),
         set: (busId, v) => set(`${osc(busId)}group`, v),
-        // eslint-disable-next-line no-unused-vars
-        options: busId => options,
-        // eslint-disable-next-line no-unused-vars
-        defaultOption: busId => noneOption,
+        options: _busId => options,
+        defaultOption: _busId => noneOption,
     },
     weight: {
         has: (busId, c) => { c(automixHas(busId)); },

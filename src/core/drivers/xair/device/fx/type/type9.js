@@ -25,7 +25,7 @@ export default {
             minimum: 140,
             maximum: 1000,
             unit: 'ms',
-            scale: 'linear',
+            scale: 'log',
             oscType: 'fractional',
         },
         {

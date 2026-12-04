@@ -5,6 +5,7 @@ import dgram from 'dgram';
 // Variables
 let nextSocketId = 0;
 const sockets = {};
+const errorListeners = new Set();
 
 
 // Internal
@@ -50,6 +51,7 @@ export const udpSocketOpen = async (bindAddress, port, enableBroadcast = false) 
 
     s.on('error', (err) => {
         console.error('UDP Socket error:', err);
+        errorListeners.forEach(l => l(err, socketId));
     });
 
     await bindSocket(s, bindAddress, port, enableBroadcast);
@@ -84,6 +86,7 @@ export const udpMessageSend = (
         const bound = socket.address?.();
         console.error(`UDP message error: ${error}`, bound ? `(bound ${bound.address}:${bound.port})` : '');
         if (onError) onError(error, socketId);
+        errorListeners.forEach(l => l(error, socketId));
     };
 
     try {
@@ -108,5 +111,13 @@ export const onUDPMessageReceived = (onMessageReceived, socketId) => {
     socket.on('message', onReceive);
     return () => {
         socket.off('message', onReceive);
+    };
+};
+
+
+export const onUDPError = (listener) => {
+    errorListeners.add(listener);
+    return () => {
+        errorListeners.delete(listener);
     };
 };

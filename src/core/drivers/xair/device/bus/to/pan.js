@@ -319,7 +319,6 @@ const toPanSet = (read, get, set) => (busIdFrom, busIdTo, value) => {
     const setFromPan = () => panSet(set)(busIdFrom, value);
 
     const setToSecondaryStereoLinked = () => {
-        // Check whether the destination secondary bus is stereo-linked, once
         readOrGetOnce(stereoLinkRead(read)(busIdTo),
             c => stereoLinkGet(get)(busIdTo, c),
             (linked) => {

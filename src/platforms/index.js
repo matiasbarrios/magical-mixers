@@ -4,6 +4,7 @@ import {
     udpSocketClose,
     udpMessageSend,
     onUDPMessageReceived,
+    onUDPError,
 } from './node/udp.js';
 import { getLANBroadcastAddress, getLocalAddressForIP } from './node/lan.js';
 
@@ -14,6 +15,7 @@ export const nodePlatform = {
     udpSocketClose,
     udpMessageSend,
     onUDPMessageReceived,
+    onUDPError,
     getLANBroadcastAddress,
     getLocalAddressForIP,
 };

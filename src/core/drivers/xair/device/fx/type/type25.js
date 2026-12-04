@@ -120,9 +120,9 @@ export default {
             type: 'double',
             precision: 1,
             minimum: 0.5,
-            maximum: 50,
+            maximum: 20,
             unit: 'ms',
-            scale: 'linear',
+            scale: 'log',
             oscType: 'fractional',
         },
         {

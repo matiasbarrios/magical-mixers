@@ -76,7 +76,7 @@ export default {
             minimum: 1,
             maximum: 10,
             unit: '',
-            scale: 'linear',
+            scale: 'log',
             oscType: 'fractional',
         },
         {

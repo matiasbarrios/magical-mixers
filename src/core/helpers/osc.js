@@ -96,17 +96,14 @@ const concatBuffers = (buffers) => {
         throw new Error('concat must take an array of buffers');
     }
 
-    // Validate all items are buffers
     for (let i = 0; i < buffers.length; i += 1) {
         if (!Buffer.isBuffer(buffers[i])) {
             throw new Error('concat must take an array of buffers');
         }
     }
 
-    // Calculate total length
     const totalLength = buffers.reduce((sum, buffer) => sum + buffer.length, 0);
 
-    // Create destination buffer and copy all buffers
     const destBuffer = Buffer.alloc(totalLength);
     let copyOffset = 0;
 
@@ -673,7 +670,6 @@ const oscUtils = {
     },
 
     fromOscPacket: (buffer, strict) => {
-        // Normalize the buffer first
         const normalizedBuffer = normalizeBuffer(buffer);
 
         if (oscUtils.isOscBundleBuffer(normalizedBuffer, strict)) {

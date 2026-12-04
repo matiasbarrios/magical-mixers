@@ -24,8 +24,8 @@ export default {
             precision: 1,
             minimum: 0.1,
             maximum: 20,
-            unit: 'ms',
-            scale: 'linear',
+            unit: 's',
+            scale: 'log',
             oscType: 'fractional',
         },
         {
@@ -55,7 +55,7 @@ export default {
         {
             id: 4,
             number: '05',
-            name: 'Error level',
+            name: 'ER level',
             type: 'double',
             precision: 0,
             minimum: 0,
@@ -85,7 +85,7 @@ export default {
             minimum: 0.1,
             maximum: 10,
             unit: '',
-            scale: 'linear',
+            scale: 'log',
             oscType: 'fractional',
         },
         {
@@ -97,7 +97,7 @@ export default {
             minimum: 0.1,
             maximum: 10,
             unit: '',
-            scale: 'linear',
+            scale: 'log',
             oscType: 'fractional',
         },
         {
@@ -127,7 +127,7 @@ export default {
         {
             id: 10,
             number: '11',
-            name: 'Er left delay',
+            name: 'ER left delay',
             type: 'double',
             precision: 0,
             minimum: 0,
@@ -139,7 +139,7 @@ export default {
         {
             id: 11,
             number: '12',
-            name: 'Er right delay',
+            name: 'ER right delay',
             type: 'double',
             precision: 0,
             minimum: 0,
@@ -147,6 +147,13 @@ export default {
             unit: 'ms',
             scale: 'linear',
             oscType: 'fractional',
+        },
+        {
+            id: 12,
+            number: '13',
+            name: 'Freeze',
+            type: 'boolean',
+            style: 'onOff',
         },
     ],
 };

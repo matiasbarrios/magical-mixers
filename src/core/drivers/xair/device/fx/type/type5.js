@@ -24,8 +24,8 @@ export default {
             precision: 2,
             minimum: 0.5,
             maximum: 10,
-            unit: 'ms',
-            scale: 'linear',
+            unit: 's',
+            scale: 'log',
             oscType: 'fractional',
         },
         {
@@ -109,7 +109,7 @@ export default {
             minimum: 0.5,
             maximum: 2,
             unit: '',
-            scale: 'linear',
+            scale: 'log',
             oscType: 'fractional',
         },
         {
@@ -130,7 +130,7 @@ export default {
             name: 'Modulation depth',
             type: 'double',
             precision: 0,
-            minimum: 0,
+            minimum: 1,
             maximum: 50,
             unit: '',
             scale: 'linear',

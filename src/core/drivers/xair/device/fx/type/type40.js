@@ -59,7 +59,7 @@ export default {
             minimum: 20,
             maximum: 3000,
             unit: 'ms',
-            scale: 'linear',
+            scale: 'log',
             oscType: 'fractional',
         },
         {
@@ -103,14 +103,17 @@ export default {
         {
             id: 9,
             number: '10',
-            name: 'A | 48v',
-            type: 'boolean',
-            style: 'onOff',
+            name: 'A | Crossover slope',
+            type: 'select',
+            options: [
+                { id: 0, name: '12 dB' },
+                { id: 1, name: '48 dB' },
+            ],
         },
         {
             id: 10,
             number: '11',
-            name: 'A | X-Over',
+            name: 'A | Ratio',
             type: 'select',
             options: [
                 { id: 0, name: '1.1' },
@@ -315,8 +318,8 @@ export default {
             type: 'select',
             options: [
                 { id: 0, name: 'Band gain reduction' },
-                { id: 1, name: 'Band level meters (peak)' },
-                { id: 2, name: 'Automatic spectrum balance' },
+                { id: 1, name: 'Automatic spectrum balance' },
+                { id: 2, name: 'Band level meters (peak)' },
             ],
         },
         {
@@ -374,7 +377,7 @@ export default {
             minimum: 20,
             maximum: 3000,
             unit: 'ms',
-            scale: 'linear',
+            scale: 'log',
             oscType: 'fractional',
         },
         {
@@ -418,14 +421,17 @@ export default {
         {
             id: 38,
             number: '39',
-            name: 'B | 48v',
-            type: 'boolean',
-            style: 'onOff',
+            name: 'B | Crossover slope',
+            type: 'select',
+            options: [
+                { id: 0, name: '12 dB' },
+                { id: 1, name: '48 dB' },
+            ],
         },
         {
             id: 39,
             number: '40',
-            name: 'B | X-Over',
+            name: 'B | Ratio',
             type: 'select',
             options: [
                 { id: 0, name: '1.1' },
@@ -630,8 +636,8 @@ export default {
             type: 'select',
             options: [
                 { id: 0, name: 'Band gain reduction' },
-                { id: 1, name: 'Band level meters (peak)' },
-                { id: 2, name: 'Automatic spectrum balance' },
+                { id: 1, name: 'Automatic spectrum balance' },
+                { id: 2, name: 'Band level meters (peak)' },
             ],
         },
     ],

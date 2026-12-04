@@ -15,8 +15,8 @@ const busPerFxId = {
 // Exported
 export const bus = {
     has: (fxId, c) => { c(true); },
-    read: fxId => fxGet(fxId).busId,
-    get: (fxId, c) => { c(fxGet(fxId).busId); },
+    read: fxId => fxGet(fxId).busIds,
+    get: (fxId, c) => { c(fxGet(fxId).busIds); },
     set: () => {},
     options: fxId => busPerFxId[fxId],
 };
