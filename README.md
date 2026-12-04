@@ -4,9 +4,10 @@
 
 An open-source engine for communicating with Behringer and Midas digital mixers in Node.js.
 
-This library is the **core communication layer** in:
-* [Magical Mixing Console](https://github.com/matiasbarrios/magical-mixing-console), a cross-platform open source application for remote control of digital mixers.
-* [YAMC](https://yamc.app).
+This library is the **core communication layer** in [Magical Mixing Console](https://github.com/matiasbarrios/magical-mixing-console), a cross-platform open source application for remote control of digital mixers.
+
+Projects that started from it:
+* [YAMC](https://yamc.app), an independent commercial mixing console application originally based on Magical Mixing Console and magical-mixers, now maintaining its own modified communication engine.
 
 It is designed to be reusable in other tools or custom workflows that need to interact with compatible digital audio consoles.
 
