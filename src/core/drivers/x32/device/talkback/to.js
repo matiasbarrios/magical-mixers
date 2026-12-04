@@ -10,7 +10,7 @@ const destinationOsc = talkbackId => `${pathOsc(talkbackId)}/destmap`;
 
 // Exported
 export const to = ({
-    read, get, set, model,
+    read, readFresh, get, set, model,
 }) => {
     const destinations = destinationsForModel(model);
 
@@ -34,7 +34,7 @@ export const to = ({
             set: (talkbackId, busId, v) => {
                 const address = destinationOsc(talkbackId);
                 const bit = destinationBit(talkbackId, busId);
-                set(address, v, bitWrite(bit, () => read(address)));
+                set(address, v, bitWrite(bit, () => readFresh(address)));
             },
         },
         options: talkbackId => (pathOsc(talkbackId) === null ? [] : destinations),

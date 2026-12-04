@@ -20,7 +20,7 @@ const osc = busId => `${busOsc(busId)}/mix/pan`;
 const panHas = (busId, c) => { c(busIsOfType(busId, 'main')); };
 
 
-const panRead = read => busId => read(osc(busId));
+const panRead = read => busId => read(osc(busId), decimalToHundredRange);
 
 
 const panGet = get => (busId, c) => get(osc(busId), c, decimalToHundredRange);

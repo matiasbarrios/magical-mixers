@@ -19,7 +19,7 @@ const osc = (busIdFrom, busIdTo) => {
 // Exported
 export const on = ({ read, get, set }) => ({
     has: (busIdFrom, busIdTo, c) => { c(osc(busIdFrom, busIdTo) !== null); },
-    read: (busIdFrom, busIdTo) => read(osc(busIdFrom, busIdTo)),
+    read: (busIdFrom, busIdTo) => read(osc(busIdFrom, busIdTo), binaryToBoolean),
     get: (busIdFrom, busIdTo, c) => get(osc(busIdFrom, busIdTo), c, binaryToBoolean),
     set: (busIdFrom, busIdTo, v) => set(osc(busIdFrom, busIdTo), v, booleanToBinary),
 });

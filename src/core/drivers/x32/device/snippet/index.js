@@ -12,12 +12,14 @@ import { options } from './options.js';
 // A snippet is a scene with finer aim: the same hundred slots and the same commands, but
 // its maps say what it reaches rather than what it leaves alone.
 export const snippet = ({
-    read, get, set, send,
+    read, readFresh, get, set, send,
 }) => ({
     has: (c) => { c(true); },
     options,
     name: name({ read, get, send }),
-    scope: scope({ read, get, set }),
+    scope: scope({
+        read, readFresh, get, set,
+    }),
     active: active({ read, get }),
     ...save({ send }),
     ...erase({ send }),

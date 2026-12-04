@@ -17,7 +17,7 @@ const osc = (dcaId) => {
 // when the buses got their solo, so this only points at the switches.
 export const solo = ({ read, get, set }) => ({
     has: (dcaId, c) => { c(dcaExists(dcaId) && osc(dcaId) !== null); },
-    read: dcaId => read(osc(dcaId)),
+    read: dcaId => read(osc(dcaId), binaryToBoolean),
     get: (dcaId, c) => get(osc(dcaId), c, binaryToBoolean),
     set: (dcaId, v) => set(osc(dcaId), v, booleanToBinary),
 });

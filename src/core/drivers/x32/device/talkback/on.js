@@ -12,11 +12,10 @@ const talkOsc = (talkbackId) => {
 
 
 // Exported
-// The talk button. `latch` is what decides whether it toggles or is momentary, and that is
-// the desk's setting, not ours.
+// `latch` does not apply here: the switch stays where it is set.
 export const on = ({ read, get, set }) => ({
     has: (talkbackId, c) => { c(pathOsc(talkbackId) !== null); },
-    read: talkbackId => read(talkOsc(talkbackId)),
+    read: talkbackId => read(talkOsc(talkbackId), binaryToBoolean),
     get: (talkbackId, c) => get(talkOsc(talkbackId), c, binaryToBoolean),
     set: (talkbackId, v) => set(talkOsc(talkbackId), v, booleanToBinary),
 });

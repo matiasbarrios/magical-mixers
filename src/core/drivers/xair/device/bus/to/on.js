@@ -177,10 +177,10 @@ const onRead = read => (busIdFrom, busIdTo) => {
     const from = busGet(busIdFrom);
     const to = busGet(busIdTo);
 
-    const readToOn = () => read(osc(busIdFrom, busIdTo));
+    const readToOn = () => read(osc(busIdFrom, busIdTo), binaryToBoolean);
 
     const readToSecondaryEffectOn = () => (toTapIsSameLevel(read, busIdFrom, busIdTo)
-        ? read(groupOnOsc(busIdFrom, busIdTo)) : false);
+        ? read(groupOnOsc(busIdFrom, busIdTo), binaryToBoolean) : false);
 
     if (from.type === 'main') {
         if (to.type === 'monitor') return readToOn();

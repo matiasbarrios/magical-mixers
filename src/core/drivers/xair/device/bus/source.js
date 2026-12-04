@@ -35,10 +35,15 @@ const idRead = (model, read) => (busId) => {
 
     if (modelIs18(model)) {
         const usbEnabled = read(`${osc(busId)}preamp/rtnsw`);
-        if (usbEnabled) return read(`${osc(busId)}config/rtnsrc`);
+        if (usbEnabled) {
+            return read(`${osc(busId)}config/rtnsrc`, xAirIdToInputId(model, busId, true));
+        }
     }
 
-    if (bus.type === 'channel') return read(`${osc(busId)}config/insrc`);
+    if (bus.type === 'channel') {
+        return read(`${osc(busId)}config/insrc`,
+            xAirIdToInputId(model, busId, modelIs18(model) ? false : undefined));
+    }
 
     // In 18, if usb not enabled, there are no options, just default one
     if (modelIs18(model)) {
@@ -268,7 +273,7 @@ export const source = ({
     },
     trim: {
         has: trimHas(model),
-        read: busId => read(`${osc(busId)}preamp/rtntrim`),
+        read: busId => read(`${osc(busId)}preamp/rtntrim`, decimalToTrim),
         get: trimGet(get),
         set: (busId, inputId, v) => set(`${osc(busId)}preamp/rtntrim`, v, trimToDecimal),
         minimum: TRIM_MINIMUM,

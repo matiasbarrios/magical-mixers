@@ -1,6 +1,7 @@
 // The desk keeps a run of switches as one integer, bit 0 first: it prints 1 as
 // `%00000001`. Writing one switch is the whole number back with that bit moved, so the
-// current value has to be in hand before the write.
+// current value has to come from the desk this session: an old or missing one would clear
+// every other switch. Without it nothing is written.
 
 
 // Exported
@@ -13,7 +14,9 @@ export const bitRead = (index, missing) => (value) => {
 
 
 export const bitWrite = (index, readCurrent) => (value) => {
-    const current = Number(readCurrent());
-    const n = Number.isFinite(current) ? current : 0;
+    const current = readCurrent();
+    if (current === undefined || current === null) return undefined;
+    const n = Number(current);
+    if (!Number.isFinite(n)) return undefined;
     return value ? n | (1 << index) : n & ~(1 << index);
 };

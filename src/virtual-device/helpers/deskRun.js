@@ -122,26 +122,13 @@ export const createVirtualDesk = ({
         return r;
     };
 
-    // The number in the path is 1-based and bit 0 is group 1.
-    const busesInGroupAddresses = (groupAddress, groupNumber) => {
-        const bit = Number(groupNumber) - 1;
-        return Object.keys(addressesValues).filter((address) => {
-            if (!address.endsWith(groupAddress)) return false;
-            const n = Number(addressesValues[address]);
-            if (!Number.isFinite(n)) return false;
-            return ((n >> bit) & 1) === 1;
-        });
-    };
-
-    const doWrite = (
-        oscAddress, args, ip, port, force = false
-    ) => {
+    const doWrite = (oscAddress, args, ip, port) => {
         addressesValues[oscAddress] = args[0].value;
 
         Object.keys(changeListeners).forEach((sIp) => {
             Object.keys(changeListeners[sIp]).forEach((sPort) => {
                 const nSPort = parseInt(sPort, 10);
-                if (!force && sIp === ip && nSPort === port) return;
+                if (sIp === ip && nSPort === port) return;
                 provider.udpMessageSend(socketId, sIp, nSPort, oscToBuffer({
                     address: oscAddress,
                     args,
@@ -263,25 +250,16 @@ export const createVirtualDesk = ({
                 return;
             }
 
-            if (oscAddress.startsWith('/dca/') && oscAddress.endsWith('/fader') && args?.length) {
-                const dcaNumber = oscAddress.replace('/dca/', '').replace('/fader', '');
-                doWrite(oscAddress, args, ip, port);
-                busesInGroupAddresses('/grp/dca', dcaNumber).forEach((a) => {
-                    doWrite(
-                        a.replace('/grp/dca', '/mix/fader'), args, ip, port, true
-                    );
-                });
-                return;
-            }
-
             if (commands[oscAddress] && args?.length) {
                 commands[oscAddress](args.map(a => a.value), addressesValues);
                 return;
             }
 
+            // A real desk does not answer an address it does not have
             if (!oscAddress || addressesValues[oscAddress] === undefined) {
                 if (!knownAddresses.includes(oscAddress)) {
                     console.log('OSC message with no value:', oscAddress, args);
+                    return;
                 }
                 provider.udpMessageSend(socketId, ip, port, oscToBuffer({
                     address: oscAddress,

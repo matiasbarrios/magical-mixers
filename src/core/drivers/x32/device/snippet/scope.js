@@ -17,7 +17,9 @@ const addressed = (snippetId, scopeId) => {
 
 
 // Exported
-export const scope = ({ read, get, set }) => ({
+export const scope = ({
+    read, readFresh, get, set,
+}) => ({
     has: (snippetId, c) => { c(snippetOsc(snippetId) !== null); },
     on: {
         has: (snippetId, scopeId, c) => { c(addressed(snippetId, scopeId) !== null); },
@@ -33,7 +35,7 @@ export const scope = ({ read, get, set }) => ({
         set: (snippetId, scopeId, v) => {
             const at = addressed(snippetId, scopeId);
             if (!at) return;
-            set(at.address, v, bitWrite(at.bit, () => read(at.address)));
+            set(at.address, v, bitWrite(at.bit, () => readFresh(at.address)));
         },
     },
     options: snippetId => (snippetOsc(snippetId) === null ? [] : scopeOptions),

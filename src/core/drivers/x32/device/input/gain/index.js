@@ -28,7 +28,7 @@ export const gain = ({
     read, get, set, subscribe,
 }) => ({
     has: headampHas(read, get),
-    read: inputId => read(osc(inputId)),
+    read: inputId => read(osc(inputId), decimalToGain),
     get: (inputId, c) => get(osc(inputId), c, decimalToGain),
     set: (inputId, v) => set(osc(inputId), v, gainToDecimal),
     // The schema declares these per input, since a desk can hold different ranges

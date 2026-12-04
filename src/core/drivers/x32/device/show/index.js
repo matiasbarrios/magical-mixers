@@ -13,12 +13,14 @@ import { scope } from './scope.js';
 // `cue` is the running order, and `position` is where the operator stands in it, or in the
 // scenes or the snippets.
 export const show = ({
-    read, get, set, send,
+    read, readFresh, get, set, send,
 }) => ({
     has: (c) => { c(true); },
     name: name({ read, get, set }),
     position: position({ read, get }),
-    scope: scope({ read, get, set }),
+    scope: scope({
+        read, readFresh, get, set,
+    }),
     cue: cue({
         read, get, set, send,
     }),

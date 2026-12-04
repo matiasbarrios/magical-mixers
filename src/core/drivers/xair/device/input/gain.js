@@ -122,7 +122,7 @@ export const gain = ({
     read, get, set, subscribe,
 }) => ({
     has: (inputId, c) => { c(gainHas(inputId)); },
-    read: inputId => read(gainOsc(inputId)),
+    read: inputId => read(gainOsc(inputId), gainScaleForGet(inputId)),
     get: (inputId, c) => get(gainOsc(inputId), c, gainScaleForGet(inputId)),
     set: (inputId, v) => set(gainOsc(inputId), v, gainScaleForSet(inputId)),
     minimum: gainMinimum,

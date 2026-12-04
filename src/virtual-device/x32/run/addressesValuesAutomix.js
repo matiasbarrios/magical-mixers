@@ -15,8 +15,8 @@ const WEIGHT_CENTER = 0.5;
 // Exported
 export const automixValues = () => {
     const values = {
-        '/config/amenable/X': 1,
-        '/config/amenable/Y': 0,
+        '/config/amixenable/X': 1,
+        '/config/amixenable/Y': 0,
     };
 
     for (let n = 1; n <= 32; n += 1) {

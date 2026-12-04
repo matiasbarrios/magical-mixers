@@ -6,6 +6,10 @@ import { postLevelSubscription, preLevelSubscription } from '../level.js';
 import { busGet } from '../options.js';
 import { panAndLevelApply } from '../../../../../helpers/panLevel.js';
 import { muteGet, muteHas } from '../mute.js';
+import {
+    monitorChannelLineEffectTapGet, monitorChannelLineEffectTapIsPostLevel,
+    monitorSecondaryTapGet, monitorSecondaryTapIsPostLevel,
+} from '../monitor.js';
 import { dbAbsoluteMinimum } from '../../../../../helpers/values.js';
 import {
     toPanGet, toPanHas, toPanMaximum, toPanMinimum,
@@ -123,7 +127,7 @@ const meterGet = ({
             fromMuteHasValue = has;
             fromMute = false;
             if (fromMuteUnlistener) fromMuteUnlistener();
-            fromMuteUnlistener = muteGet(read, get)(busIdFrom, (v) => { fromMute = v; });
+            fromMuteUnlistener = muteGet(get)(busIdFrom, (v) => { fromMute = v; });
         });
     }
 
@@ -183,11 +187,23 @@ const meterGet = ({
         // Its own level and pan stay inside the reading, so only the mute is left to apply.
         if (to.type === 'monitor') setCurrent('postLevel', postLevel, busIdFrom, sameLevelApply);
     } else if (from.type !== 'monitor') {
-        if (to.type === 'main' || to.type === 'monitor') {
+        if (to.type === 'main') {
             // These sends have no level or pan of their own: both are the source's fader
-            // and pan. Reading the meter before them lets `sendApply` put them back once; a
-            // monitor tapping pre level has nothing to put back.
+            // and pan. Reading the meter before them lets `sendApply` put them back once.
             setCurrent('preLevel', preLevel, busIdFrom, sendApply);
+        } else if (to.type === 'monitor') {
+            const secondary = from.type === 'secondary';
+            const tapGet = secondary ? monitorSecondaryTapGet : monitorChannelLineEffectTapGet;
+            const tapIsPostLevel = secondary
+                ? monitorSecondaryTapIsPostLevel : monitorChannelLineEffectTapIsPostLevel;
+            // The monitor hears a solo as the tap takes it, whatever the send's level and pan
+            getUnlistener = tapGet(get)(busIdTo, () => {
+                if (tapIsPostLevel(read, busIdTo)) {
+                    setCurrent('postLevel', postLevel, busIdFrom, callback);
+                } else {
+                    setCurrent('preLevel', preLevel, busIdFrom, callback);
+                }
+            });
         } else {
             getUnlistener = toTapGet(read, get)(busIdFrom, busIdTo, () => {
                 if (toTapIsSameLevel(read, busIdFrom, busIdTo)) {

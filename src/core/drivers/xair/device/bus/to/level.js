@@ -127,7 +127,7 @@ const toLevelRead = read => (busIdFrom, busIdTo) => {
 
     const readFromLevel = () => levelRead(read)(busIdFrom);
 
-    const readToLevel = () => read(osc(busIdFrom, busIdTo));
+    const readToLevel = () => read(osc(busIdFrom, busIdTo), decimalToDb);
 
     const readToSecondaryLevel = () => {
         const tapIsSameLevel = toTapIsSameLevel(read, busIdFrom, busIdTo);

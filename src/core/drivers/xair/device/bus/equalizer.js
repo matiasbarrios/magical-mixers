@@ -246,7 +246,7 @@ export const equalizer = ({
     has: (busId, c) => { c(equalizerHas(busId)); },
     on: {
         has: (busId, c) => { c(equalizerHas(busId)); },
-        read: busId => read(`${eqOsc(busId)}on`),
+        read: busId => read(`${eqOsc(busId)}on`, binaryToBoolean),
         get: (busId, c) => get(`${eqOsc(busId)}on`, c, binaryToBoolean),
         set: (busId, v) => set(`${eqOsc(busId)}on`, v, booleanToBinary),
     },
@@ -266,7 +266,7 @@ export const equalizer = ({
                 c(equalizerHas(busId) && !!parameterGet(busId, parameterId)
                     && isLowCut(busId, parameterId));
             },
-            read: busId => read(`${preampOsc(busId)}hpon`),
+            read: busId => read(`${preampOsc(busId)}hpon`, binaryToBoolean),
             get: (busId, parameterId, c) => get(`${preampOsc(busId)}hpon`, c, binaryToBoolean),
             set: (busId, parameterId, v) => set(`${preampOsc(busId)}hpon`, v, booleanToBinary),
         },
@@ -292,8 +292,8 @@ export const equalizer = ({
                 c(equalizerHas(busId) && !!parameterGet(busId, parameterId));
             },
             read: (busId, parameterId) => (isLowCut(busId, parameterId)
-                ? read(`${preampOsc(busId)}hpf`)
-                : read(`${parameterOsc(busId, parameterId)}f`)),
+                ? read(`${preampOsc(busId)}hpf`, decimalToFrequencyHPF)
+                : read(`${parameterOsc(busId, parameterId)}f`, decimalToFrequency)),
             get: (busId, parameterId, c) => (isLowCut(busId, parameterId)
                 ? get(`${preampOsc(busId)}hpf`, c, decimalToFrequencyHPF)
                 : get(`${parameterOsc(busId, parameterId)}f`, c, decimalToFrequency)),
@@ -310,7 +310,7 @@ export const equalizer = ({
                 c(equalizerHas(busId) && !!parameterGet(busId, parameterId)
                     && !isLowCut(busId, parameterId));
             },
-            read: (busId, parameterId) => read(`${parameterOsc(busId, parameterId)}q`),
+            read: (busId, parameterId) => read(`${parameterOsc(busId, parameterId)}q`, decimalToQ),
             get: (busId, parameterId, c) => get(`${parameterOsc(busId, parameterId)}q`, c, decimalToQ),
             set: (busId, parameterId, v) => set(`${parameterOsc(busId, parameterId)}q`, v, qToDecimal),
             minimum: Q_MINIMUM,
@@ -322,8 +322,8 @@ export const equalizer = ({
                 c(equalizerHas(busId) && !!parameterGet(busId, parameterId));
             },
             read: (busId, parameterId) => (isLowCut(busId, parameterId)
-                ? read(`${preampOsc(busId)}hpf`)
-                : read(`${parameterOsc(busId, parameterId)}g`)),
+                ? 0
+                : read(`${parameterOsc(busId, parameterId)}g`, decimalToGain)),
             get: (busId, parameterId, c) => {
                 if (isLowCut(busId, parameterId)) {
                     c(0);
@@ -346,7 +346,7 @@ export const equalizer = ({
         options: _busId => graphOptions,
         gain: {
             has: (busId, graphId, c) => { c(graphicHas(busId) && !!graphOptions[graphId]); },
-            read: (busId, graphId) => read(graphEqGainOsc(busId, graphId)),
+            read: (busId, graphId) => read(graphEqGainOsc(busId, graphId), decimalToGain),
             get: (busId, graphId, c) => get(graphEqGainOsc(busId, graphId), c, decimalToGain),
             set: (busId, graphId, v) => set(graphEqGainOsc(busId, graphId), v, gainToDecimal),
             minimum: -GAIN_DB_RANGE,
@@ -359,7 +359,7 @@ export const equalizer = ({
         options: _busId => graphOptions,
         gain: {
             has: (busId, graphId, c) => { c(trueHas(busId) && !!graphOptions[graphId]); },
-            read: (busId, graphId) => read(trueEqGainOsc(busId, graphId)),
+            read: (busId, graphId) => read(trueEqGainOsc(busId, graphId), decimalToGain),
             get: (busId, graphId, c) => get(trueEqGainOsc(busId, graphId), c, decimalToGain),
             set: (busId, graphId, v) => set(trueEqGainOsc(busId, graphId), v, gainToDecimal),
             minimum: -GAIN_DB_RANGE,

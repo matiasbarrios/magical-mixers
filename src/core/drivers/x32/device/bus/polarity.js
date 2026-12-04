@@ -17,7 +17,7 @@ const osc = busId => `${busOsc(busId)}/preamp/invert`;
 // Exported
 export const polarity = ({ read, get, set }) => ({
     has: (busId, c) => { c(polarityHas(busId)); },
-    read: busId => read(osc(busId)),
+    read: busId => read(osc(busId), binaryToBoolean),
     get: (busId, c) => get(osc(busId), c, binaryToBoolean),
     set: (busId, v) => set(osc(busId), v, booleanToBinary),
 });

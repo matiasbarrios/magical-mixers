@@ -126,7 +126,7 @@ export const gate = ({
     has: (busId, c) => { c(gateHas(busId)); },
     on: {
         has: (busId, c) => { c(gateHas(busId)); },
-        read: busId => read(`${osc(busId)}on`),
+        read: busId => read(`${osc(busId)}on`, binaryToBoolean),
         get: (busId, c) => get(`${osc(busId)}on`, c, binaryToBoolean),
         set: (busId, v) => set(`${osc(busId)}on`, v, booleanToBinary),
     },
@@ -140,7 +140,7 @@ export const gate = ({
     },
     threshold: {
         has: (busId, c) => { c(gateHas(busId)); },
-        read: busId => read(`${osc(busId)}thr`),
+        read: busId => read(`${osc(busId)}thr`, decimalToThreshold),
         get: (busId, c) => get(`${osc(busId)}thr`, c, decimalToThreshold),
         set: (busId, v) => set(`${osc(busId)}thr`, v, thresholdToDecimal),
         minimum: THRESHOLD_MINIMUM,
@@ -148,7 +148,7 @@ export const gate = ({
     },
     range: {
         has: (busId, c) => { c(gateHas(busId)); },
-        read: busId => read(`${osc(busId)}range`),
+        read: busId => read(`${osc(busId)}range`, decimalToRange),
         get: (busId, c) => get(`${osc(busId)}range`, c, decimalToRange),
         set: (busId, v) => set(`${osc(busId)}range`, v, rangeToDecimal),
         minimum: RANGE_MINIMUM,
@@ -156,7 +156,7 @@ export const gate = ({
     },
     attack: {
         has: (busId, c) => { c(gateHas(busId)); },
-        read: busId => read(`${osc(busId)}attack`),
+        read: busId => read(`${osc(busId)}attack`, decimalToAttack),
         get: (busId, c) => get(`${osc(busId)}attack`, c, decimalToAttack),
         set: (busId, v) => set(`${osc(busId)}attack`, v, attackToDecimal),
         minimum: ATTACK_MINIMUM,
@@ -164,7 +164,7 @@ export const gate = ({
     },
     hold: {
         has: (busId, c) => { c(gateHas(busId)); },
-        read: busId => read(`${osc(busId)}hold`),
+        read: busId => read(`${osc(busId)}hold`, decimalToHold),
         get: (busId, c) => get(`${osc(busId)}hold`, c, decimalToHold),
         set: (busId, v) => set(`${osc(busId)}hold`, v, holdToDecimal),
         minimum: HOLD_MINIMUM,
@@ -172,7 +172,7 @@ export const gate = ({
     },
     release: {
         has: (busId, c) => { c(gateHas(busId)); },
-        read: busId => read(`${osc(busId)}release`),
+        read: busId => read(`${osc(busId)}release`, decimalToRelease),
         get: (busId, c) => get(`${osc(busId)}release`, c, decimalToRelease),
         set: (busId, v) => set(`${osc(busId)}release`, v, releaseToDecimal),
         minimum: RELEASE_MINIMUM,
@@ -182,7 +182,7 @@ export const gate = ({
         has: (busId, c) => { c(gateHas(busId)); },
         on: {
             has: (busId, c) => { c(gateHas(busId)); },
-            read: busId => read(`${osc(busId)}filter/on`),
+            read: busId => read(`${osc(busId)}filter/on`, binaryToBoolean),
             get: (busId, c) => get(`${osc(busId)}filter/on`, c, binaryToBoolean),
             set: (busId, v) => set(`${osc(busId)}filter/on`, v, booleanToBinary),
         },
@@ -204,7 +204,7 @@ export const gate = ({
         },
         frequency: {
             has: (busId, c) => { c(gateHas(busId)); },
-            read: busId => read(`${osc(busId)}filter/f`),
+            read: busId => read(`${osc(busId)}filter/f`, decimalToFrequency),
             get: (busId, c) => get(`${osc(busId)}filter/f`, c, decimalToFrequency),
             set: (busId, v) => set(`${osc(busId)}filter/f`, v, frequencyToDecimal),
             minimum: FREQUENCY_MINIMUM,

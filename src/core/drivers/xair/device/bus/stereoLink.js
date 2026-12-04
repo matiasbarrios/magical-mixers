@@ -51,7 +51,7 @@ const osc = (busId) => {
 const stereoLinkHas = (busId, c) => { c(busIsOfType(busId, ...Object.keys(typePrefix))); };
 
 
-const stereoLinkRead = read => busId => read(osc(busId));
+const stereoLinkRead = read => busId => read(osc(busId), binaryToBoolean);
 
 
 const stereoLinkGet = get => (busId, c) => get(osc(busId), c, binaryToBoolean);

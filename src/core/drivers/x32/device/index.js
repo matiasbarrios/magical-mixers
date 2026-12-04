@@ -92,7 +92,7 @@ export const x32DeviceNew = (data) => {
 
         const {
             cacheRefetch, cacheClear, cacheSnapshot, cacheRestore, cacheDirty,
-            read, get, set, setBatch, send, subscribe,
+            read, readFresh, get, set, setBatch, send, subscribe,
             sendQueueDrained, sendQueueOutstanding, drawnWaitingKeys, fetchPacerState,
         } = n._udpOSC;
 
@@ -107,24 +107,24 @@ export const x32DeviceNew = (data) => {
             drawnWaitingKeys,
             fetchPacerState,
             bus: bus({
-                read, get, set, model, subscribe,
+                read, readFresh, get, set, model, subscribe,
             }),
             input: input({
                 read, get, set, model, subscribe,
             }),
             talkback: talkback({
-                read, get, set, model,
+                read, readFresh, get, set, model,
             }),
             // Scenes take whole commands rather than a value at an address, so this is
             // the one concept that needs the raw send.
             scene: scene({
-                read, get, set, send,
+                read, readFresh, get, set, send,
             }),
             snippet: snippet({
-                read, get, set, send,
+                read, readFresh, get, set, send,
             }),
             show: show({
-                read, get, set, send,
+                read, readFresh, get, set, send,
             }),
             patchbay: patchbay({
                 read, get, set, model, firmware, subscribe,
@@ -140,7 +140,7 @@ export const x32DeviceNew = (data) => {
             }),
             automix: automix({ read, get, set }),
             configuration: configuration({
-                read, get, set, setBatch,
+                read, readFresh, get, set, setBatch,
             }),
             fx: fx({
                 read, get, set, setBatch, model,

@@ -11,7 +11,7 @@ import { paths } from './options.js';
 
 // Exported
 export const talkback = ({
-    read, get, set, model,
+    read, readFresh, get, set, model,
 }) => ({
     has: (c) => { c(true); },
     options: paths,
@@ -22,6 +22,6 @@ export const talkback = ({
     dim: dim({ read, get, set }),
     level: level({ read, get, set }),
     to: to({
-        read, get, set, model,
+        read, readFresh, get, set, model,
     }),
 });

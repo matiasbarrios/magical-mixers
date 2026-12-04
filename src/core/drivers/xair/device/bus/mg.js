@@ -32,7 +32,7 @@ export const mg = ({ read, get, set }) => ({
     has: (busId, c) => { c(mgHas(busId)); },
     on: {
         has: (busId, mgId, c) => { c(mgHas(busId) && mgExists(mgId)); },
-        read: (busId, mgId) => readOn(mgId)(read(osc(busId))),
+        read: (busId, mgId) => read(osc(busId), readOn(mgId)),
         get: (busId, mgId, c) => get(osc(busId), v => c(readOn(mgId)(v))),
         set: (busId, mgId, v) => set(osc(busId), v, setOn(mgId, () => read(osc(busId)))),
     },

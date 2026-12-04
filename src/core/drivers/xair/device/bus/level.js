@@ -85,7 +85,7 @@ const decimalToDb = (v) => {
 const levelHas = (busId, c) => { c(true); };
 
 
-const levelRead = read => busId => read(osc(busId));
+const levelRead = read => busId => read(osc(busId), decimalToDb);
 
 
 const levelGet = get => (busId, c) => get(osc(busId), c, decimalToDb);

@@ -49,7 +49,7 @@ export const destinationIndex = (model, busId) => destinationsForModel(model)
 // One switch under a path's configuration, the shape `latch` and `dim` share
 export const pathSwitchParameter = (read, get, set, suffix) => ({
     has: (talkbackId, c) => { c(pathOsc(talkbackId) !== null); },
-    read: talkbackId => read(`${pathOsc(talkbackId)}/${suffix}`),
+    read: talkbackId => read(`${pathOsc(talkbackId)}/${suffix}`, binaryToBoolean),
     get: (talkbackId, c) => get(`${pathOsc(talkbackId)}/${suffix}`, c, binaryToBoolean),
     set: (talkbackId, v) => set(`${pathOsc(talkbackId)}/${suffix}`, v, booleanToBinary),
 });

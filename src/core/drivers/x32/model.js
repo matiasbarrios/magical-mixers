@@ -16,6 +16,10 @@ const aliases = {
     'X32-RACK': 'X32-RACK',
     'X32-PRODUCER': 'X32-PRODUCER',
     'X32-CORE': 'X32-CORE',
+    X32C: 'X32-COMPACT',
+    X32P: 'X32-PRODUCER',
+    X32RACK: 'X32-RACK',
+    X32CORE: 'X32-CORE',
     M32: 'M32',
     'M32-LIVE': 'M32',
     M32R: 'M32R',
@@ -23,6 +27,9 @@ const aliases = {
     M32C: 'M32C',
     'M32-C': 'M32C',
 };
+
+// Longest first, so X32RACK is not taken for X32
+const aliasesLongestFirst = Object.keys(aliases).sort((a, b) => b.length - a.length);
 
 
 // Exported
@@ -38,10 +45,8 @@ export const modelsSupported = [...modelsX32, ...modelsM32];
 export const modelResolve = (model) => {
     const normalized = normalize(model);
     if (!normalized) return null;
-    if (aliases[normalized]) return aliases[normalized];
-
-    const known = modelsSupported.find(m => normalized.startsWith(m));
-    if (known) return known;
+    const alias = aliasesLongestFirst.find(name => normalized.startsWith(name));
+    if (alias) return aliases[alias];
     if (normalized.startsWith('X32')) return 'X32';
     if (normalized.startsWith('M32')) return 'M32';
     return null;

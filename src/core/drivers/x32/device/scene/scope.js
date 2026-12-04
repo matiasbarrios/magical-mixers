@@ -1,4 +1,5 @@
 // Requirements
+import { bitWrite } from '../bits.js';
 import { sceneOsc } from './options.js';
 
 
@@ -31,20 +32,17 @@ const inScope = scopeId => (value) => {
 };
 
 
-const safesWith = (scopeId, readCurrent) => (value) => {
-    const current = Number(readCurrent());
-    const n = Number.isFinite(current) ? current : 0;
-    const bit = 1 << Number(scopeId);
-    // In scope means the safe is off
-    return value ? n & ~bit : n | bit;
-};
+// In scope means the safe is off
+const safesWith = (scopeId, readCurrent) => value => bitWrite(Number(scopeId), readCurrent)(!value);
 
 
 // Exported
 export { options as scopeOptions };
 
 
-export const scope = ({ read, get, set }) => ({
+export const scope = ({
+    read, readFresh, get, set,
+}) => ({
     has: (sceneId, c) => { c(sceneOsc(sceneId) !== null); },
     on: {
         has: (sceneId, scopeId, c) => {
@@ -54,7 +52,7 @@ export const scope = ({ read, get, set }) => ({
         get: (sceneId, scopeId, c) => get(osc(sceneId), v => c(inScope(scopeId)(v))),
         set: (sceneId, scopeId, v) => {
             const address = osc(sceneId);
-            set(address, v, safesWith(scopeId, () => read(address)));
+            set(address, v, safesWith(scopeId, () => readFresh(address)));
         },
     },
     options: sceneId => (sceneOsc(sceneId) === null ? [] : options),

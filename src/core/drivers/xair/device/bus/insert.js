@@ -41,7 +41,7 @@ export const insert = ({ read, get, set }) => ({
     position: absentOption(),
     on: {
         has: (busId, c) => { c(insertHas(busId)); },
-        read: busId => read(`${osc(busId)}on`),
+        read: busId => read(`${osc(busId)}on`, binaryToBoolean),
         get: (busId, c) => get(`${osc(busId)}on`, c, binaryToBoolean),
         set: (busId, v) => set(`${osc(busId)}on`, v, booleanToBinary),
     },

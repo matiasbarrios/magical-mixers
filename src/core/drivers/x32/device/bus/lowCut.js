@@ -43,13 +43,13 @@ export const lowCut = ({ read, get, set }) => ({
     has,
     on: {
         has,
-        read: busId => read(`${osc(busId)}hpon`),
+        read: busId => read(`${osc(busId)}hpon`, binaryToBoolean),
         get: (busId, c) => get(`${osc(busId)}hpon`, c, binaryToBoolean),
         set: (busId, v) => set(`${osc(busId)}hpon`, v, booleanToBinary),
     },
     frequency: {
         has,
-        read: busId => read(`${osc(busId)}hpf`),
+        read: busId => read(`${osc(busId)}hpf`, decimalToFrequency),
         get: (busId, c) => get(`${osc(busId)}hpf`, c, decimalToFrequency),
         set: (busId, v) => set(`${osc(busId)}hpf`, v, frequencyToDecimal),
         minimum: FREQUENCY_MINIMUM,

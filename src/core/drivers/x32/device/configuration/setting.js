@@ -17,7 +17,7 @@ export const switchSetting = ({ read, get, set }) => (address, name, has = alway
     name,
     type: 'boolean',
     has,
-    read: () => read(address),
+    read: () => read(address, binaryToBoolean),
     get: c => get(address, c, binaryToBoolean),
     set: v => set(address, v, booleanToBinary),
 });
@@ -36,13 +36,15 @@ export const selectSetting = ({ read, get, set }) => (address, name, names, has 
 
 // One bit of a bitmap the desk keeps at one address. The whole integer is what travels,
 // so a write puts the other bits back as they were.
-export const bitSetting = ({ read, get, set }) => (address, index, name) => ({
+export const bitSetting = ({
+    read, readFresh, get, set,
+}) => (address, index, name) => ({
     name,
     type: 'boolean',
     has: always,
     read: () => bitRead(index, false)(read(address)),
     get: c => get(address, v => c(bitRead(index, false)(v))),
-    set: v => set(address, v, bitWrite(index, () => read(address))),
+    set: v => set(address, v, bitWrite(index, () => readFresh(address))),
 });
 
 
@@ -58,7 +60,7 @@ export const numberSetting = ({ read, get, set }) => ({
     step,
     unit,
     has: always,
-    read: () => read(address),
+    read: () => read(address, toDomain),
     get: c => get(address, c, toDomain),
     set: v => set(address, v, toWire),
 });

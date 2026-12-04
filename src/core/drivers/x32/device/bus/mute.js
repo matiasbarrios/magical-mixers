@@ -21,10 +21,7 @@ const setTranslate = busId => (busIsOfType(busId, 'monitor') ? booleanToBinary :
 // Exported
 export const mute = ({ read, get, set }) => ({
     has: (busId, c) => { c(!!busOsc(busId)); },
-    read: busId => read(osc(busId)),
-    get: (busId, c) => {
-        const onGotten = () => { c(read(osc(busId))); };
-        return get(osc(busId), onGotten, getTranslate(busId));
-    },
+    read: busId => read(osc(busId), getTranslate(busId)),
+    get: (busId, c) => get(osc(busId), c, getTranslate(busId)),
     set: (busId, v) => set(osc(busId), v, setTranslate(busId)),
 });

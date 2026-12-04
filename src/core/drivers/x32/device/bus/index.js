@@ -25,7 +25,7 @@ import { fx } from './fx.js';
 
 // Exported
 export const bus = ({
-    read, get, set, model, subscribe,
+    read, readFresh, get, set, model, subscribe,
 }) => ({
     has: (c) => { c(true); },
     options: optionsForModel(model),
@@ -60,8 +60,12 @@ export const bus = ({
     },
     color: color({ read, get, set }),
     icon: icon({ read, get, set }),
-    mg: mg({ read, get, set }),
-    dca: dca({ read, get, set }),
+    mg: mg({
+        read, readFresh, get, set,
+    }),
+    dca: dca({
+        read, readFresh, get, set,
+    }),
     automix: automix({
         read, get, set, subscribe,
     }),

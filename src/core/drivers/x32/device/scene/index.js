@@ -10,11 +10,13 @@ import { options } from './options.js';
 
 // Exported
 export const scene = ({
-    read, get, set, send,
+    read, readFresh, get, set, send,
 }) => ({
     has: (c) => { c(true); },
     name: name({ read, get, send }),
-    scope: scope({ read, get, set }),
+    scope: scope({
+        read, readFresh, get, set,
+    }),
     active: active({ read, get }),
     ...save({ send }),
     ...erase({ send }),

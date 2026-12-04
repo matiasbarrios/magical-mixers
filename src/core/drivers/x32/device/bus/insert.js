@@ -44,7 +44,7 @@ export const insert = ({ read, get, set }) => ({
     has,
     on: {
         has,
-        read: busId => read(`${osc(busId)}on`),
+        read: busId => read(`${osc(busId)}on`, binaryToBoolean),
         get: (busId, c) => get(`${osc(busId)}on`, c, binaryToBoolean),
         set: (busId, v) => set(`${osc(busId)}on`, v, booleanToBinary),
     },

@@ -129,7 +129,7 @@ export const insert = ({ read, get, set, setBatch }) => ({
     has: (fxId, c) => { c(true); },
     on: {
         has: (fxId, c) => { c(true); },
-        read: fxId => read(`${fxOsc(fxId)}insert`),
+        read: fxId => read(`${fxOsc(fxId)}insert`, binaryToBoolean),
         get: (fxId, c) => get(`${fxOsc(fxId)}insert`, c, binaryToBoolean),
         set: (fxId, v) => set(`${fxOsc(fxId)}insert`, v, booleanToBinary),
     },

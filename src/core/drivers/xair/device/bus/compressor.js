@@ -174,7 +174,7 @@ export const compressor = ({
     position: absentOption(),
     on: {
         has: (busId, c) => { c(compressorHas(busId)); },
-        read: busId => read(`${osc(busId)}on`),
+        read: busId => read(`${osc(busId)}on`, binaryToBoolean),
         get: (busId, c) => get(`${osc(busId)}on`, c, binaryToBoolean),
         set: (busId, v) => set(`${osc(busId)}on`, v, booleanToBinary),
     },
@@ -188,7 +188,7 @@ export const compressor = ({
     },
     knee: {
         has: (busId, c) => { c(compressorHas(busId)); },
-        read: busId => read(`${osc(busId)}knee`),
+        read: busId => read(`${osc(busId)}knee`, decimalToKnee),
         get: (busId, c) => get(`${osc(busId)}knee`, c, decimalToKnee),
         set: (busId, v) => set(`${osc(busId)}knee`, v, kneeToDecimal),
         minimum: KNEE_MINIMUM,
@@ -197,7 +197,7 @@ export const compressor = ({
     },
     threshold: {
         has: (busId, c) => { c(compressorHas(busId)); },
-        read: busId => read(`${osc(busId)}thr`),
+        read: busId => read(`${osc(busId)}thr`, decimalToThreshold),
         get: (busId, c) => get(`${osc(busId)}thr`, c, decimalToThreshold),
         set: (busId, v) => set(`${osc(busId)}thr`, v, thresholdToDecimal),
         minimum: THRESHOLD_MINIMUM,
@@ -213,7 +213,7 @@ export const compressor = ({
     },
     mix: {
         has: (busId, c) => { c(compressorHas(busId)); },
-        read: busId => read(`${osc(busId)}mix`),
+        read: busId => read(`${osc(busId)}mix`, decimalToMix),
         get: (busId, c) => get(`${osc(busId)}mix`, c, decimalToMix),
         set: (busId, v) => set(`${osc(busId)}mix`, v, mixToDecimal),
         minimum: MIX_MINIMUM,
@@ -221,7 +221,7 @@ export const compressor = ({
     },
     gain: {
         has: (busId, c) => { c(compressorHas(busId)); },
-        read: busId => read(`${osc(busId)}mgain`),
+        read: busId => read(`${osc(busId)}mgain`, decimalToGain),
         get: (busId, c) => get(`${osc(busId)}mgain`, c, decimalToGain),
         set: (busId, v) => set(`${osc(busId)}mgain`, v, gainToDecimal),
         minimum: GAIN_MINIMUM,
@@ -245,13 +245,13 @@ export const compressor = ({
     },
     automatic: {
         has: (busId, c) => { c(compressorHas(busId)); },
-        read: busId => read(`${osc(busId)}auto`),
+        read: busId => read(`${osc(busId)}auto`, binaryToBoolean),
         get: (busId, c) => get(`${osc(busId)}auto`, c, binaryToBoolean),
         set: (busId, v) => set(`${osc(busId)}auto`, v, booleanToBinary),
     },
     attack: {
         has: (busId, c) => { c(compressorHas(busId)); },
-        read: busId => read(`${osc(busId)}attack`),
+        read: busId => read(`${osc(busId)}attack`, decimalToAttack),
         get: (busId, c) => get(`${osc(busId)}attack`, c, decimalToAttack),
         set: (busId, v) => set(`${osc(busId)}attack`, v, attackToDecimal),
         minimum: ATTACK_MINIMUM,
@@ -259,7 +259,7 @@ export const compressor = ({
     },
     hold: {
         has: (busId, c) => { c(compressorHas(busId)); },
-        read: busId => read(`${osc(busId)}hold`),
+        read: busId => read(`${osc(busId)}hold`, decimalToHold),
         get: (busId, c) => get(`${osc(busId)}hold`, c, decimalToHold),
         set: (busId, v) => set(`${osc(busId)}hold`, v, holdToDecimal),
         minimum: HOLD_MINIMUM,
@@ -267,7 +267,7 @@ export const compressor = ({
     },
     release: {
         has: (busId, c) => { c(compressorHas(busId)); },
-        read: busId => read(`${osc(busId)}release`),
+        read: busId => read(`${osc(busId)}release`, decimalToRelease),
         get: (busId, c) => get(`${osc(busId)}release`, c, decimalToRelease),
         set: (busId, v) => set(`${osc(busId)}release`, v, releaseToDecimal),
         minimum: RELEASE_MINIMUM,
@@ -277,7 +277,7 @@ export const compressor = ({
         has: (busId, c) => { c(sidechainHas(busId)); },
         on: {
             has: (busId, c) => { c(sidechainHas(busId)); },
-            read: busId => read(`${osc(busId)}filter/on`),
+            read: busId => read(`${osc(busId)}filter/on`, binaryToBoolean),
             get: (busId, c) => get(`${osc(busId)}filter/on`, c, binaryToBoolean),
             set: (busId, v) => set(`${osc(busId)}filter/on`, v, booleanToBinary),
         },
@@ -299,7 +299,7 @@ export const compressor = ({
         },
         frequency: {
             has: (busId, c) => { c(sidechainHas(busId)); },
-            read: busId => read(`${osc(busId)}filter/f`),
+            read: busId => read(`${osc(busId)}filter/f`, decimalToFrequency),
             get: (busId, c) => get(`${osc(busId)}filter/f`, c, decimalToFrequency),
             set: (busId, v) => set(`${osc(busId)}filter/f`, v, frequencyToDecimal),
             minimum: FREQUENCY_MINIMUM,

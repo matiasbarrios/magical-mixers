@@ -3,6 +3,11 @@
 // is loaded or saved and the cache behaves as it always has.
 
 
+// Constants
+// Raised when what an entry holds changes shape, so an older file is left unread
+const CACHE_FORMAT = 2;
+
+
 // Variables
 let provider = null;
 
@@ -16,7 +21,7 @@ export const cacheStoreSetProvider = (p) => {
 // The firmware is part of the key because an update may change what an address means,
 // and a value from the old meaning shown as if it were the new one is worse than nothing.
 export const cacheStoreKey = ({ deviceId, firmware }) => (
-    `${deviceId ?? ''}_${firmware ?? ''}`
+    `v${CACHE_FORMAT}_${deviceId ?? ''}_${firmware ?? ''}`
 );
 
 

@@ -14,13 +14,15 @@ const mgHas = busId => !!busOsc(busId) && !busIsOfType(busId, 'monitor');
 
 
 // Exported
-export const mg = ({ read, get, set }) => ({
+export const mg = ({
+    read, readFresh, get, set,
+}) => ({
     has: (busId, c) => { c(mgHas(busId)); },
     on: {
         has: (busId, mgId, c) => { c(mgHas(busId) && mgExists(mgId)); },
         read: (busId, mgId) => bitRead(mgId, false)(read(osc(busId))),
         get: (busId, mgId, c) => get(osc(busId), v => c(bitRead(mgId, false)(v))),
-        set: (busId, mgId, v) => set(osc(busId), v, bitWrite(mgId, () => read(osc(busId)))),
+        set: (busId, mgId, v) => set(osc(busId), v, bitWrite(mgId, () => readFresh(osc(busId)))),
     },
     options: _busId => mgOptions,
 });

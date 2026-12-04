@@ -35,13 +35,13 @@ export const fx = ({ read, get, set }) => ({
     },
     on: {
         has: (busId, c) => { c(fxHas(busId)); },
-        read: busId => read(`${osc(busId)}on`),
+        read: busId => read(`${osc(busId)}on`, binaryToBoolean),
         get: (busId, c) => get(`${osc(busId)}on`, c, binaryToBoolean),
         set: (busId, v) => set(`${osc(busId)}on`, v, booleanToBinary),
     },
     gain: {
         has: (busId, c) => { c(fxHas(busId)); },
-        read: busId => read(`${osc(busId)}fader`),
+        read: busId => read(`${osc(busId)}fader`, decimalToDb),
         get: (busId, c) => get(`${osc(busId)}fader`, c, decimalToDb),
         set: (busId, v) => set(`${osc(busId)}fader`, v, dbToDecimal),
         minimum: DB_MINIMUM,

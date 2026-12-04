@@ -72,7 +72,7 @@ const levelGet = (read, get) => (busIdFrom, busIdTo, callback) => {
         return get(ownOsc(busIdFrom, busIdTo), callback, decimalToDb);
     }
     // Which of the two levels answers depends on the tap, so the three move together
-    const answer = () => callback(read(osc(read, busIdFrom, busIdTo)));
+    const answer = () => callback(read(osc(read, busIdFrom, busIdTo), decimalToDb));
     const removals = [
         get(ownOsc(busIdFrom, busIdTo), answer, decimalToDb),
         get(sourceFaderOsc(busIdFrom), answer, decimalToDb),
@@ -95,7 +95,7 @@ const isBusLevelGet = (read, get) => (busIdFrom, busIdTo, callback) => {
 // Exported
 export const level = ({ read, get, set }) => ({
     has: levelHas(read, get),
-    read: (busIdFrom, busIdTo) => read(osc(read, busIdFrom, busIdTo)),
+    read: (busIdFrom, busIdTo) => read(osc(read, busIdFrom, busIdTo), decimalToDb),
     get: levelGet(read, get),
     // A send leaves the mix by its switch on this desk, never by driving its level down, so
     // nothing has to guard the source's fader.

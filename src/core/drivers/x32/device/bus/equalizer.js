@@ -132,7 +132,7 @@ const band = (
         has: (busId, bandId, c) => {
             c(bandHas(busId, bandId) && (lowCutHasIt || !isLowCut(busId, bandId)));
         },
-        read: (busId, bandId) => read(address(busId, bandId)),
+        read: (busId, bandId) => read(address(busId, bandId), toDomainFor(busId, bandId)),
         get: (busId, bandId, c) => get(address(busId, bandId), c, toDomainFor(busId, bandId)),
         set: (busId, bandId, v) => set(address(busId, bandId), v, toWireFor(busId, bandId)),
     };
@@ -173,7 +173,7 @@ export const equalizer = ({
     has,
     on: {
         has,
-        read: busId => read(`${osc(busId)}on`),
+        read: busId => read(`${osc(busId)}on`, binaryToBoolean),
         get: (busId, c) => get(`${osc(busId)}on`, c, binaryToBoolean),
         set: (busId, v) => set(`${osc(busId)}on`, v, booleanToBinary),
     },

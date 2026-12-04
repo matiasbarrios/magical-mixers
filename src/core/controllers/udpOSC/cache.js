@@ -200,6 +200,15 @@ const cacheNew = ({ maxEntries = CACHE_MAX_ENTRIES_DEFAULT, onEvict } = {}) => {
     };
 
 
+    // Only what the desk sent or the app set this session. A restored value, from disk or
+    // kept across a refetch, may no longer be the desk's.
+    n.valueGetFresh = (key) => {
+        const c = n._cache[key];
+        if (!c || c.restored) return undefined;
+        return c.value;
+    };
+
+
     n.valueSet = (key, value, { fromSet = false } = {}) => {
         const c = n._entryGet(key);
         c.value = value;

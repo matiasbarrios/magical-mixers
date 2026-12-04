@@ -1,4 +1,5 @@
 // Requirements
+import { bitWrite } from '../bits.js';
 import { scopeGet, scopeOptions } from './options.js';
 
 
@@ -21,17 +22,14 @@ const inScope = bit => (value) => {
 };
 
 
-const safesWith = (bit, readCurrent) => (value) => {
-    const current = Number(readCurrent());
-    const n = Number.isFinite(current) ? current : 0;
-    const mask = 1 << bit;
-    // In scope means the safe is off
-    return value ? n & ~mask : n | mask;
-};
+// In scope means the safe is off
+const safesWith = (bit, readCurrent) => value => bitWrite(bit, readCurrent)(!value);
 
 
 // Exported
-export const scope = ({ read, get, set }) => ({
+export const scope = ({
+    read, readFresh, get, set,
+}) => ({
     has: (c) => { c(true); },
     on: {
         has: (scopeId, c) => { c(!!scopeGet(scopeId)); },
@@ -49,7 +47,7 @@ export const scope = ({ read, get, set }) => ({
             const entry = scopeGet(scopeId);
             if (!entry) return;
             const address = osc(entry.field);
-            set(address, v, safesWith(entry.bit, () => read(address)));
+            set(address, v, safesWith(entry.bit, () => readFresh(address)));
         },
     },
     options: scopeOptions,

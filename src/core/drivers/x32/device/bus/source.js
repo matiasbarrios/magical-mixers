@@ -213,7 +213,7 @@ export const source = ({
     // is there at all depends on what feeds the bus. See trimHas.
     trim: {
         has: (busId, inputId, c) => bothGet(get, busId, () => c(trimHas(read, busId))),
-        read: busId => read(trimOsc(busId)),
+        read: busId => read(trimOsc(busId), decimalToTrim),
         get: (busId, inputId, c) => get(trimOsc(busId), c, decimalToTrim),
         set: (busId, inputId, v) => set(trimOsc(busId), v, trimToDecimal),
         minimum: TRIM_MINIMUM,

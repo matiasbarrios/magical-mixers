@@ -85,7 +85,7 @@ export const level = ({
     read, get, set, subscribe,
 }) => ({
     has: (busId, c) => { c(!!busOsc(busId)); },
-    read: busId => read(osc(busId)),
+    read: busId => read(osc(busId), decimalToDb),
     get: (busId, c) => get(osc(busId), c, decimalToDb),
     set: (busId, v) => set(osc(busId), v, dbToDecimal),
     minimum: DB_MINIMUM,

@@ -65,10 +65,9 @@ export const parameters = ({ read, get, set }) => ({
     options: (fxId, typeId) => types[typeId]?.parameters ?? [],
     parameter: {
         has: (fxId, typeId, parameterId, c) => { c(!!parameterGet(typeId, parameterId)); },
-        read: (fxId, typeId, parameterId) => {
-            const wire = read(osc(fxId, typeId, parameterId), cacheKey(fxId, typeId, parameterId));
-            return fromWire(typeId, parameterId)(wire);
-        },
+        read: (fxId, typeId, parameterId) => read(osc(fxId, typeId, parameterId),
+            fromWire(typeId, parameterId),
+            cacheKey(fxId, typeId, parameterId)),
         get: (fxId, typeId, parameterId, c) => {
             const translate = fromWire(typeId, parameterId);
             const key = cacheKey(fxId, typeId, parameterId);

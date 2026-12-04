@@ -127,12 +127,15 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
         // how the desk is keeping up, and a push the desk sent on its own answers no read.
         if (origin === 'network') n._fetchPacer.answered(address);
 
-        if (n._listeners[address]) {
-            let v = values?.length ? values[0] : null;
+        const l = n._listeners[address];
+        if (l) {
+            const wire = values?.length ? values[0] : null;
 
-            if (origin === 'local' || !n._cache.valueRejectStaleInbound(address, v)) {
-                v = n._listeners[address].listener(v);
-                Object.values(n._listeners[address].callbacks).forEach(c => c(v));
+            if (origin === 'local' || !n._cache.valueRejectStaleInbound(address, wire)) {
+                if (l.cacheKey !== undefined) n._cache.valueSet(l.cacheKey, wire);
+                Object.values(l.callbacks).forEach(({ onGotten, translate }) => {
+                    onGotten(translate ? translate(wire) : wire);
+                });
             }
         }
 
@@ -188,16 +191,19 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
 
 
     // Exported
-    n.addListener = (address, onGotten, listener, cacheKey) => {
+    // A listener added by get() keeps the address cached, always in its wire form: each
+    // reader translates for itself, so two screens reading one address differently do not
+    // overwrite each other.
+    n.addListener = (address, onGotten, translate, cacheKey) => {
         if (!n._listeners[address]) {
             n._listeners[address] = {
                 callbacks: {},
             };
         }
-        n._listeners[address].listener = listener || (v => v);
+        if (cacheKey !== undefined) n._listeners[address].cacheKey = cacheKey;
 
         const key = getCallbackKey(n._listeners[address]);
-        n._listeners[address].callbacks[key] = onGotten;
+        n._listeners[address].callbacks[key] = { onGotten, translate };
 
         return () => {
             // Callbacks are removed, listeners are not: every get() writes into the cache,
@@ -267,9 +273,21 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
     };
 
 
-    n.read = (address, cacheKey) => {
+    // Translated like get(): a value not received yet stays undefined, not false or 0
+    const translateKnown = (value, translateValue) => (
+        (value === undefined || translateValue === undefined) ? value : translateValue(value)
+    );
+
+
+    n.read = (address, translateValue, cacheKey) => {
         if (!address) return undefined;
-        return n._cache.valueGet(cacheKey || address);
+        return translateKnown(n._cache.valueGet(cacheKey || address), translateValue);
+    };
+
+
+    n.readFresh = (address, translateValue, cacheKey) => {
+        if (!address) return undefined;
+        return translateKnown(n._cache.valueGetFresh(cacheKey || address), translateValue);
     };
 
 
@@ -277,12 +295,7 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
         if (!n._socket || !address) return () => {};
         const ck = cacheKey || address;
 
-        const listener = (value) => {
-            const v = (translateValue !== undefined) ? translateValue(value) : value;
-            n._cache.valueSet(ck, v);
-            return v;
-        };
-        const listenerRemoval = n.addListener(address, onGotten, listener, cacheKey);
+        const listenerRemoval = n.addListener(address, onGotten, translateValue, ck);
 
         n._cache.entryBindAddress(ck, address);
         n._cache.entryWatch(ck);
@@ -290,7 +303,7 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
         const value = n._cache.valueGet(ck);
         if (value !== undefined) {
             // Stale-while-revalidate: show cache, then one background GET (does not clear cache).
-            onGotten(value);
+            onGotten((translateValue !== undefined) ? translateValue(value) : value);
             n._cache.valueFetch(ck, fetchHow, { background: true });
         } else {
             n._cache.valueFetch(ck, fetchHow);
@@ -306,6 +319,7 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
         if (!n._socket || !address) return;
 
         const wireValue = (translateValue !== undefined) ? translateValue(value) : value;
+        if (wireValue === undefined) return;
         const ck = cacheKey || address;
 
         // Pace outbound sets like get/fetch — immediate send bursts choke the desk

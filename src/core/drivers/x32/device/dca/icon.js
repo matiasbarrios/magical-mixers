@@ -12,7 +12,7 @@ const osc = dcaId => `${dcaOsc(dcaId)}/config/icon`;
 // empty picture.
 export const icon = ({ read, get, set }) => ({
     has: (dcaId, c) => { c(dcaExists(dcaId)); },
-    read: dcaId => read(osc(dcaId)),
+    read: dcaId => read(osc(dcaId), iconToDomain),
     get: (dcaId, c) => get(osc(dcaId), c, iconToDomain),
     set: (dcaId, v) => set(osc(dcaId), v, iconToWire),
     options: _dcaId => iconOptions,

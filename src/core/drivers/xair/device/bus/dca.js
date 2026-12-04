@@ -32,7 +32,7 @@ export const dca = ({ read, get, set }) => ({
     has: (busId, c) => { c(dcaHas(busId)); },
     on: {
         has: (busId, dcaId, c) => { c(dcaHas(busId) && dcaExists(dcaId)); },
-        read: (busId, dcaId) => readOn(dcaId)(read(osc(busId))),
+        read: (busId, dcaId) => read(osc(busId), readOn(dcaId)),
         get: (busId, dcaId, c) => get(osc(busId), v => c(readOn(dcaId)(v))),
         set: (busId, dcaId, v) => set(osc(busId), v, setOn(dcaId, () => read(osc(busId)))),
     },

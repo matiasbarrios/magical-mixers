@@ -29,10 +29,10 @@ const categories = [
 
 // Exported
 export const configuration = ({
-    read, get, set, setBatch,
+    read, readFresh, get, set, setBatch,
 }) => {
     const io = {
-        read, get, set, setBatch,
+        read, readFresh, get, set, setBatch,
     };
     const res = {
         device: device(io),

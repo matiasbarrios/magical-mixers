@@ -110,7 +110,7 @@ const toWire = (id) => {
 // Exported
 export const icon = ({ read, get, set }) => ({
     has: (busId, c) => { c(iconHas(busId)); },
-    read: busId => read(osc(busId)),
+    read: busId => read(osc(busId), toDomain),
     get: (busId, c) => get(osc(busId), c, toDomain),
     set: (busId, v) => set(osc(busId), v, toWire),
     options: _busId => options,

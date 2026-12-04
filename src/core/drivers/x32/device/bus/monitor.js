@@ -77,8 +77,9 @@ const delayScale = linear(DELAY_MINIMUM, DELAY_MAXIMUM);
 
 const parameter = ({ read, get, set }, path, fromDesk, toDesk) => ({
     has: (busId, c) => { c(monitorHas(busId)); },
-    // What get caches is already translated
-    read: busId => read(address(busId, path)),
+    read: busId => (fromDesk
+        ? read(address(busId, path), fromDesk)
+        : read(address(busId, path))),
     get: (busId, c) => get(address(busId, path), c, fromDesk),
     set: (busId, v) => set(address(busId, path), v, toDesk),
 });

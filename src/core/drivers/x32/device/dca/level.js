@@ -28,7 +28,7 @@ const preGet = subscribe => (dcaId, c) => {
 
 // The desk gives one meter per DCA. After the fader is that meter with the fader added.
 const postGet = (read, get, subscribe) => (dcaId, c) => {
-    const offFader = get(osc(dcaId), () => {}, decimalToDb);
+    const offFader = get(osc(dcaId), () => {});
     const offMeter = preGet(subscribe)(dcaId, (pre) => {
         const fader = read(osc(dcaId));
         if (fader === undefined || fader === null) return;
@@ -46,7 +46,7 @@ export const level = ({
     read, get, set, subscribe,
 }) => ({
     has: (dcaId, c) => { c(dcaExists(dcaId)); },
-    read: dcaId => read(osc(dcaId)),
+    read: dcaId => read(osc(dcaId), decimalToDb),
     get: (dcaId, c) => get(osc(dcaId), c, decimalToDb),
     set: (dcaId, v) => set(osc(dcaId), v, dbToDecimal),
     minimum: DB_MINIMUM,

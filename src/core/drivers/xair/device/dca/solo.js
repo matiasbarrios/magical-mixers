@@ -24,7 +24,7 @@ const osc = dcaId => `/-stat/solosw/${dcaToMonitorOsc(dcaId)}`;
 // Exported
 export const solo = ({ read, get, set }) => ({
     has: (dcaId, c) => { c(true); },
-    read: dcaId => read(osc(dcaId)),
+    read: dcaId => read(osc(dcaId), binaryToBoolean),
     get: (dcaId, c) => get(osc(dcaId), c, binaryToBoolean),
     set: (dcaId, v) => set(osc(dcaId), v, booleanToBinary),
 });

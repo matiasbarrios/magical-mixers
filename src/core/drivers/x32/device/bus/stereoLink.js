@@ -43,7 +43,7 @@ export const stereoLinkOsc = osc;
 
 export const stereoLink = ({ read, get, set }) => ({
     has: (busId, c) => { c(osc(busId) !== null); },
-    read: busId => read(osc(busId)),
+    read: busId => read(osc(busId), binaryToBoolean),
     get: (busId, c) => get(osc(busId), c, binaryToBoolean),
     set: (busId, v) => set(osc(busId), v, booleanToBinary),
     side: stereoLinkSide,

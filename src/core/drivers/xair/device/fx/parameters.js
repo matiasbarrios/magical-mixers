@@ -80,6 +80,7 @@ export const parameters = ({ read, get, set }) => ({
             c(parameterHas(typeId, parameterId));
         },
         read: (fxId, typeId, parameterId) => read(osc(fxId, typeId, parameterId),
+            scalesGet(typeId, parameterId).normal,
             cacheKey(fxId, typeId, parameterId)),
         get: (fxId, typeId, parameterId, c) => get(osc(fxId, typeId, parameterId),
             c,

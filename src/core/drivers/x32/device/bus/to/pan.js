@@ -51,7 +51,7 @@ const isBusPanRead = read => (busIdFrom, busIdTo) => {
     if (!r) return false;
     if (r.kind === 'main') return true;
     const follow = followOsc(busIdFrom, busIdTo);
-    return !!follow && read(follow) === true;
+    return !!follow && read(follow, binaryToBoolean) === true;
 };
 
 
@@ -68,7 +68,7 @@ const panGet = (read, get) => (busIdFrom, busIdTo, callback) => {
     const follow = followOsc(busIdFrom, busIdTo);
     if (!follow) return get(ownOsc(busIdFrom, busIdTo), callback, decimalToHundredRange);
     // Which of the two pans answers depends on the follow switch, so the three move together
-    const answer = () => callback(read(osc(read, busIdFrom, busIdTo)));
+    const answer = () => callback(read(osc(read, busIdFrom, busIdTo), decimalToHundredRange));
     const removals = [
         get(ownOsc(busIdFrom, busIdTo), answer, decimalToHundredRange),
         get(sourcePanOsc(busIdFrom), answer, decimalToHundredRange),
@@ -108,7 +108,7 @@ const panHas = (read, get) => (busIdFrom, busIdTo, callback) => {
 // Exported
 export const pan = ({ read, get, set }) => ({
     has: panHas(read, get),
-    read: (busIdFrom, busIdTo) => read(osc(read, busIdFrom, busIdTo)),
+    read: (busIdFrom, busIdTo) => read(osc(read, busIdFrom, busIdTo), decimalToHundredRange),
     get: panGet(read, get),
     set: (busIdFrom, busIdTo, v) => set(osc(read, busIdFrom, busIdTo), v, toDecimal),
     minimum: PAN_MINIMUM,

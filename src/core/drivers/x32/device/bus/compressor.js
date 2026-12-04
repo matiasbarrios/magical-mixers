@@ -111,7 +111,9 @@ const parameter = (
     read, get, set, suffix, toDomain, toWire
 ) => ({
     has,
-    read: busId => read(`${osc(busId)}${suffix}`),
+    read: busId => (toDomain
+        ? read(`${osc(busId)}${suffix}`, toDomain)
+        : read(`${osc(busId)}${suffix}`)),
     get: (busId, c) => get(`${osc(busId)}${suffix}`, c, toDomain),
     set: (busId, v) => set(`${osc(busId)}${suffix}`, v, toWire),
 });

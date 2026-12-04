@@ -207,10 +207,10 @@ const toPanRead = read => (busIdFrom, busIdTo) => {
 
     const readToSecondaryStereoLinked = () => {
         if (!busIsStereoLinked(read, busIdTo) || to.number % 2 === 1) {
-            return read(osc(busIdFrom, busIdTo));
+            return read(osc(busIdFrom, busIdTo), decimalToHundredRange);
         }
         if (busIdTo < 1) return undefined; // Should not happen though
-        return read(osc(busIdFrom, busIdTo - 1));
+        return read(osc(busIdFrom, busIdTo - 1), decimalToHundredRange);
     };
 
     if (from.type === 'main') {

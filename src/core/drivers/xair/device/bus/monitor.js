@@ -95,7 +95,7 @@ const monitor = ({ read, get, set }) => ({
     has: (busId, c) => { c(monitorHas(busId)); },
     mono: {
         has: (busId, c) => { c(monitorHas(busId)); },
-        read: busId => read(`${osc(busId)}mono`),
+        read: busId => read(`${osc(busId)}mono`, binaryToBoolean),
         get: (busId, c) => get(`${osc(busId)}mono`, c, binaryToBoolean),
         set: (busId, v) => set(`${osc(busId)}mono`, v, booleanToBinary),
     },
@@ -136,7 +136,7 @@ const monitor = ({ read, get, set }) => ({
                     c(read(`${osc(busId)}source`) !== sourceIdBusReceptionOnly.id);
                 });
             },
-            read: busId => read(`${osc(busId)}sourcetrim`),
+            read: busId => read(`${osc(busId)}sourcetrim`, decimalToTrim),
             get: (busId, c) => get(`${osc(busId)}sourcetrim`, c, decimalToTrim),
             set: (busId, v) => set(`${osc(busId)}sourcetrim`, v, trimToDecimal),
             minimum: TRIM_MINIMUM,
@@ -148,13 +148,13 @@ const monitor = ({ read, get, set }) => ({
         has: (busId, c) => { c(monitorHas(busId)); },
         on: {
             has: (busId, c) => { c(monitorHas(busId)); },
-            read: busId => read(`${osc(busId)}dim`),
+            read: busId => read(`${osc(busId)}dim`, binaryToBoolean),
             get: (busId, c) => get(`${osc(busId)}dim`, c, binaryToBoolean),
             set: (busId, v) => set(`${osc(busId)}dim`, v, booleanToBinary),
         },
         attenuation: {
             has: (busId, c) => { c(monitorHas(busId)); },
-            read: busId => read(`${osc(busId)}dimatt`),
+            read: busId => read(`${osc(busId)}dimatt`, decimalToDimAttenuation),
             get: (busId, c) => get(`${osc(busId)}dimatt`, c, decimalToDimAttenuation),
             set: (busId, v) => set(`${osc(busId)}dimatt`, v, dimAttenuationToDecimal),
             minimum: DIM_ATTENUATION_MINIMUM,
@@ -162,7 +162,7 @@ const monitor = ({ read, get, set }) => ({
         },
         atPreLevel: {
             has: (busId, c) => { c(monitorHas(busId)); },
-            read: busId => read(`${osc(busId)}dimpfl`),
+            read: busId => read(`${osc(busId)}dimpfl`, binaryToBoolean),
             get: (busId, c) => get(`${osc(busId)}dimpfl`, c, binaryToBoolean),
             set: (busId, v) => set(`${osc(busId)}dimpfl`, v, booleanToBinary),
         },

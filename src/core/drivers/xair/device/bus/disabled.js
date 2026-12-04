@@ -11,6 +11,6 @@ const osc = busId => `/fx/${fxGet(busGet(busId).fxId).number}/insert`;
 // Exported
 export const disabled = ({ read, get }) => ({
     has: (busId, c) => { c(busIsOfType(busId, 'effect')); },
-    read: busId => read(osc(busId)),
+    read: busId => read(osc(busId), binaryToBoolean),
     get: (busId, c) => get(osc(busId), c, binaryToBoolean),
 });

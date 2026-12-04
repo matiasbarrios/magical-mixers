@@ -57,7 +57,7 @@ export const automix = ({
     },
     weight: {
         has: (busId, c) => { c(automixHas(busId)); },
-        read: busId => read(`${osc(busId)}weight`),
+        read: busId => read(`${osc(busId)}weight`, decimalToWeight),
         get: (busId, c) => get(`${osc(busId)}weight`, c, decimalToWeight),
         set: (busId, v) => set(`${osc(busId)}weight`, v, weightToDecimal),
         minimum: WEIGHT_MINIMUM,

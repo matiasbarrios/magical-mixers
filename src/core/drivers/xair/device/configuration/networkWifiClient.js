@@ -14,10 +14,10 @@ const readIp = (read, osc) => () => {
 
 
 const getIp = (read, get, osc) => (c) => {
-    const unlisten0 = get(`/-prefs/is/${osc}/0`, () => { c(readIp(read, osc)); });
-    const unlisten1 = get(`/-prefs/is/${osc}/1`, () => { c(readIp(read, osc)); });
-    const unlisten2 = get(`/-prefs/is/${osc}/2`, () => { c(readIp(read, osc)); });
-    const unlisten3 = get(`/-prefs/is/${osc}/3`, () => { c(readIp(read, osc)); });
+    const unlisten0 = get(`/-prefs/is/${osc}/0`, () => { c(readIp(read, osc)()); });
+    const unlisten1 = get(`/-prefs/is/${osc}/1`, () => { c(readIp(read, osc)()); });
+    const unlisten2 = get(`/-prefs/is/${osc}/2`, () => { c(readIp(read, osc)()); });
+    const unlisten3 = get(`/-prefs/is/${osc}/3`, () => { c(readIp(read, osc)()); });
     return () => {
         unlisten0();
         unlisten1();

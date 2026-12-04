@@ -1,5 +1,7 @@
 // Requirements
-import { decimalToHundredRange, hundredRangeToDecimal } from '../../../../helpers/values.js';
+import {
+    decimalToHundredRange, hundredRangeToDecimal,
+} from '../../../../helpers/values.js';
 import { ONE } from '../shared.js';
 import { busGet, busOsc } from './options.js';
 
@@ -30,7 +32,7 @@ const toDecimal = v => hundredRangeToDecimal(v) * ONE;
 // Exported
 export const pan = ({ read, get, set }) => ({
     has: (busId, c) => { c(panHas(busId)); },
-    read: busId => read(osc(busId)),
+    read: busId => read(osc(busId), decimalToHundredRange),
     get: (busId, c) => get(osc(busId), c, decimalToHundredRange),
     set: (busId, v) => set(osc(busId), v, toDecimal),
     minimum: PAN_MINIMUM,
