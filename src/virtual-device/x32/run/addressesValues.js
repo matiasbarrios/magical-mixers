@@ -770,13 +770,13 @@ export const addressesValues = {
     '/-show/showfile/scene/001/safes': 0,
     '/-show/showfile/scene/002/name': 'Opening',
     '/-show/showfile/scene/002/hasdata': 1,
-    '/-show/showfile/scene/002/safes': 32,
+    '/-show/showfile/scene/002/safes': 64,
     '/-show/showfile/scene/003/name': 'Ballad',
     '/-show/showfile/scene/003/hasdata': 1,
-    '/-show/showfile/scene/003/safes': 32,
+    '/-show/showfile/scene/003/safes': 64,
     '/-show/showfile/scene/004/name': 'Encore',
     '/-show/showfile/scene/004/hasdata': 1,
-    '/-show/showfile/scene/004/safes': 33,
+    '/-show/showfile/scene/004/safes': 66,
 
     // The rest of the hundred slots are empty
     '/-show/showfile/scene/005/name': '',
