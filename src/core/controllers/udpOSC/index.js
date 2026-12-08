@@ -334,6 +334,15 @@ export const udpOSCControllerNew = (ip, port, bindAddress) => {
     };
 
 
+    // A command the desk carries out (save, rename, delete) changes addresses it does not
+    // echo back: this records them as the command left them, and sends nothing.
+    n.setLocal = (address, value) => {
+        if (!address) return;
+        n._cache.valueSet(address, value, { fromSet: true });
+        n._messageReceived({ address, values: [value] }, { origin: 'local' });
+    };
+
+
     // Multi-address set: update all cache entries before notifying listeners so composite
     // reads (e.g. bus input id from rtnsw + insrc) stay coherent.
     n.setBatch = (entries) => {

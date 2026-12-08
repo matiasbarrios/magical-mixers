@@ -92,7 +92,7 @@ export const x32DeviceNew = (data) => {
 
         const {
             cacheRefetch, cacheClear, cacheSnapshot, cacheRestore, cacheDirty,
-            read, readFresh, get, set, setBatch, send, subscribe,
+            read, readFresh, get, set, setBatch, setLocal, send, subscribe,
             sendQueueDrained, sendQueueOutstanding, drawnWaitingKeys, fetchPacerState,
         } = n._udpOSC;
 
@@ -118,10 +118,10 @@ export const x32DeviceNew = (data) => {
             // Scenes take whole commands rather than a value at an address, so this is
             // the one concept that needs the raw send.
             scene: scene({
-                read, readFresh, get, set, send,
+                read, readFresh, get, set, setLocal, send,
             }),
             snippet: snippet({
-                read, readFresh, get, set, send,
+                read, readFresh, get, set, setLocal, send,
             }),
             show: show({
                 read, readFresh, get, set, send,

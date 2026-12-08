@@ -8,10 +8,12 @@
     ".": {
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
-    }
+    },
+    "./definition.json": "./definition.json"
   },
   "files": [
     "dist/",
+    "definition.json",
     "bin/x18-mixer.mjs",
     "bin/x32-mixer.mjs"
   ],

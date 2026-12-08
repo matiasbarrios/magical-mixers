@@ -170,7 +170,7 @@ export const createVirtualDesk = ({
             if (METER_REQUESTS.includes(oscAddress)) {
                 const request = args?.length ? meters.request(oscAddress, args) : null;
                 if (!request) {
-                    console.log('No meters address provided');
+                    console.error('No meters address provided');
                     return;
                 }
 
@@ -185,7 +185,7 @@ export const createVirtualDesk = ({
                     try {
                         metersValues[bank] = initializeSimulatedWave(bank);
                     } catch (error) {
-                        console.log(error);
+                        console.error(error);
                         return;
                     }
                 }
@@ -258,7 +258,7 @@ export const createVirtualDesk = ({
             // A real desk does not answer an address it does not have
             if (!oscAddress || addressesValues[oscAddress] === undefined) {
                 if (!knownAddresses.includes(oscAddress)) {
-                    console.log('OSC message with no value:', oscAddress, args);
+                    console.error('OSC message with no value:', oscAddress, args);
                     return;
                 }
                 provider.udpMessageSend(socketId, ip, port, oscToBuffer({
@@ -302,14 +302,14 @@ export const createVirtualDesk = ({
         });
 
         socketId = await provider.udpSocketOpen(listeningIp, listeningPort);
-        console.log(`Virtual ${deviceModel} listening on`, listeningIp, listeningPort);
+        console.error(`Virtual ${deviceModel} listening on`, listeningIp, listeningPort);
         unlistenMessageReceived = provider.onUDPMessageReceived((buffer, ipReceived, portReceived) => {
             processOSCMessage(buffer, ipReceived, portReceived);
         }, socketId);
     };
 
     const stop = async () => {
-        console.log(`Virtual ${deviceModel} stopped`);
+        console.error(`Virtual ${deviceModel} stopped`);
         if (unlistenMessageReceived) unlistenMessageReceived();
         Object.values(metersValues).forEach((m) => {
             clearInterval(m.interval);
